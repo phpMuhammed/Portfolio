@@ -15,7 +15,7 @@ const { skills } = content;
           class="reveal grid grid-cols-[minmax(8rem,12rem)_1fr] gap-x-6 gap-y-1 border-b border-[var(--color-line)] py-4"
           style={`--fade-delay: ${i * 40}ms`}
         >
-          <p class="v-mono text-ink-soft dark:text-ink-dark-soft">{group.label}</p>
+          <p class="v-mono text-ink-soft">{group.label}</p>
           <p class="v-mono">{group.items.join(', ')}</p>
         </div>
       ))

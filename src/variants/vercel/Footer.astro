@@ -17,7 +17,7 @@ const sections = [
   <div class="mx-auto grid max-w-[var(--v-container)] gap-8 md:grid-cols-3">
     <div>
       <a href={previewHref} class="text-sm font-semibold">{identity.name}</a>
-      <p class="v-mono text-ink-soft dark:text-ink-dark-soft mt-2">{identity.title}</p>
+      <p class="v-mono text-ink-soft mt-2">{identity.title}</p>
     </div>
 
     <nav>
@@ -25,7 +25,7 @@ const sections = [
         {
           sections.map((s) => (
             <li>
-              <a href={`#${s.id}`} class="text-sm hover:text-ink-soft dark:hover:text-ink-dark-soft">
+              <a href={`#${s.id}`} class="text-sm hover:text-ink-soft">
                 {s.label}
               </a>
             </li>
@@ -41,7 +41,7 @@ const sections = [
             href={contact.github}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-sm hover:text-ink-soft dark:hover:text-ink-dark-soft"
+            class="text-sm hover:text-ink-soft"
             aria-label={`${contactSection.githubLabel} — opens in new tab`}
           >
             {contactSection.githubLabel}
@@ -52,7 +52,7 @@ const sections = [
             href={contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-sm hover:text-ink-soft dark:hover:text-ink-dark-soft"
+            class="text-sm hover:text-ink-soft"
             aria-label={`${contactSection.linkedinLabel} — opens in new tab`}
           >
             {contactSection.linkedinLabel}
@@ -62,7 +62,7 @@ const sections = [
     </nav>
   </div>
 
-  <div class="v-mono text-ink-soft dark:text-ink-dark-soft mx-auto mt-10 max-w-[var(--v-container)] border-t border-[var(--color-line)] pt-6">
+  <div class="v-mono text-ink-soft mx-auto mt-10 max-w-[var(--v-container)] border-t border-[var(--color-line)] pt-6">
     <span dir="ltr">© {year} {identity.name}</span>
   </div>
 </footer>

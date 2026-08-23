@@ -22,12 +22,12 @@ const { work } = content;
         >
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h3 class="text-base font-semibold">{entry.name}</h3>
-            <span class="v-mono text-ink-soft group-hover:text-[var(--color-paper)]/70 dark:text-ink-dark-soft" dir="ltr">
+            <span class="v-mono text-ink-soft group-hover:text-[var(--color-paper)]/70" dir="ltr">
               {entry.dates}
             </span>
           </div>
 
-          <p class="text-ink-soft group-hover:text-[var(--color-paper)]/80 dark:text-ink-dark-soft text-sm">
+          <p class="text-ink-soft group-hover:text-[var(--color-paper)]/80 text-sm">
             {entry.role}
           </p>
 
@@ -39,13 +39,13 @@ const { work } = content;
 
           <p class="text-sm leading-relaxed">{entry.description}</p>
 
-          <ul class="hidden flex-col gap-1 text-sm text-ink-soft group-hover:text-[var(--color-paper)]/80 dark:text-ink-dark-soft md:flex">
+          <ul class="hidden flex-col gap-1 text-sm text-ink-soft group-hover:text-[var(--color-paper)]/80 md:flex">
             {entry.highlights.slice(0, 3).map((point) => (
               <li>— {point}</li>
             ))}
           </ul>
 
-          <p class="v-mono text-ink-soft group-hover:text-[var(--color-paper)]/70 dark:text-ink-dark-soft mt-auto pt-2" dir="ltr">
+          <p class="v-mono text-ink-soft group-hover:text-[var(--color-paper)]/70 mt-auto pt-2" dir="ltr">
             {entry.techTags.join(' / ')}
           </p>
 

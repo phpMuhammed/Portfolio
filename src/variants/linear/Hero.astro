@@ -16,7 +16,7 @@ const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
     <p class="mt-2 text-lg font-medium" style="color: var(--color-accent);">{identity.title}</p>
   </div>
 
-  <p class="reveal mt-6 max-w-[58ch] text-lg leading-relaxed text-ink-soft dark:text-ink-dark-soft" style="--fade-delay: 80ms">
+  <p class="reveal mt-6 max-w-[58ch] text-lg leading-relaxed text-ink-soft" style="--fade-delay: 80ms">
     {hero.positioning}
   </p>
 
@@ -28,14 +28,14 @@ const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
     <a
       href={CV_PATH}
       download={CV_FILENAME}
-      class="bg-ink text-paper dark:bg-ink-dark dark:text-paper-dark inline-flex items-center gap-2 rounded-[var(--v-radius)] px-5 py-2.5 text-sm font-medium transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      class="bg-ink text-paper inline-flex items-center gap-2 rounded-[var(--v-radius)] px-5 py-2.5 text-sm font-medium transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
     >
       <Icon name="download" class="h-4 w-4" />
       {hero.downloadCvLabel}
     </a>
     <a
       href={`mailto:${contact.email}`}
-      class="border-line dark:border-line-dark hover:border-accent dark:hover:border-accent-dark inline-flex items-center gap-2 rounded-[var(--v-radius)] border px-5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      class="border-line hover:border-accent inline-flex items-center gap-2 rounded-[var(--v-radius)] border px-5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
     >
       {hero.getInTouchLabel}
     </a>
@@ -46,7 +46,7 @@ const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
       href={contact.github}
       target="_blank"
       rel="noopener noreferrer"
-      class="v-eyebrow hover:text-ink dark:hover:text-ink-dark inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      class="v-eyebrow hover:text-ink inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
       aria-label={`${hero.githubLabel} — opens in new tab`}
     >
       <Icon name="github" class="h-4 w-4" />
@@ -56,7 +56,7 @@ const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
       href={contact.linkedin}
       target="_blank"
       rel="noopener noreferrer"
-      class="v-eyebrow hover:text-ink dark:hover:text-ink-dark inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      class="v-eyebrow hover:text-ink inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
       aria-label={`${hero.linkedinLabel} — opens in new tab`}
     >
       <Icon name="linkedin" class="h-4 w-4" />
@@ -64,14 +64,14 @@ const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
     </a>
     <a
       href={`mailto:${contact.email}`}
-      class="v-eyebrow hover:text-ink dark:hover:text-ink-dark inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      class="v-eyebrow hover:text-ink inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
     >
       <Icon name="mail" class="h-4 w-4" />
       <span dir="ltr">{contact.email}</span>
     </a>
     <a
       href={`tel:${contact.phone.replace(/\s+/g, '')}`}
-      class="v-eyebrow hover:text-ink dark:hover:text-ink-dark inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      class="v-eyebrow hover:text-ink inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
     >
       <Icon name="phone" class="h-4 w-4" />
       <span dir="ltr">{contact.phone}</span>

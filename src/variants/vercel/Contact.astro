@@ -28,14 +28,14 @@ const rows = [
     <h2 class="text-2xl font-semibold tracking-tight">{contactSection.heading}</h2>
 
     {contactSection.cvNote && (
-      <p class="text-ink-soft dark:text-ink-dark-soft mt-3 max-w-[62ch] text-sm">{contactSection.cvNote}</p>
+      <p class="text-ink-soft mt-3 max-w-[62ch] text-sm">{contactSection.cvNote}</p>
     )}
 
     <dl class="mt-6 flex flex-col gap-3 border-t border-[var(--color-line)] pt-6">
       {
         rows.map((row) => (
           <div class="flex items-center gap-4">
-            <dt class="v-mono text-ink-soft dark:text-ink-dark-soft w-24 shrink-0">{row.label}</dt>
+            <dt class="v-mono text-ink-soft w-24 shrink-0">{row.label}</dt>
             <dd>
               {row.href ? (
                 <a
@@ -62,7 +62,7 @@ const rows = [
     <a
       href={CV_PATH}
       download={CV_FILENAME}
-      class="bg-ink text-paper dark:bg-ink-dark dark:text-paper-dark mt-8 inline-flex items-center gap-2 rounded-[var(--v-radius)] px-6 py-3 text-sm font-medium transition-colors duration-100 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)]"
+      class="bg-ink text-paper mt-8 inline-flex items-center gap-2 rounded-[var(--v-radius)] px-6 py-3 text-sm font-medium transition-colors duration-100 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)]"
     >
       <Icon name="download" class="h-4 w-4" />
       {contactSection.downloadCvLabel}

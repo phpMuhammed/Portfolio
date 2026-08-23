@@ -15,7 +15,7 @@ const navItems = [
 
 <header
   data-site-header
-  class="bg-paper/80 dark:bg-paper-dark/80 sticky top-0 z-40 border-b border-transparent backdrop-blur transition-colors duration-150 [&.is-scrolled]:border-[var(--color-line)]"
+  class="bg-paper/80 sticky top-0 z-40 border-b border-transparent backdrop-blur transition-colors duration-150 [&.is-scrolled]:border-[var(--color-line)]"
 >
   <div
     class="mx-auto flex max-w-[var(--v-container)] items-center justify-between gap-4 px-5 py-3"
@@ -28,7 +28,7 @@ const navItems = [
           <a
             href={`#${item.id}`}
             data-nav-link={item.id}
-            class="v-eyebrow hover:text-ink dark:hover:text-ink-dark transition-colors duration-150 aria-[current=true]:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]"
+            class="v-eyebrow hover:text-ink transition-colors duration-150 aria-[current=true]:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]"
           >
             {item.label}
           </a>
@@ -41,7 +41,7 @@ const navItems = [
         href={altHref}
         hreflang={content.htmlLangAlt}
         data-lang-toggle
-        class="v-eyebrow hover:text-ink dark:hover:text-ink-dark rounded-[var(--v-radius)] px-2 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+        class="v-eyebrow hover:text-ink rounded-[var(--v-radius)] px-2 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
       >
         {nav.languageToggleLabel}
       </a>
@@ -52,7 +52,7 @@ const navItems = [
         data-light-label={nav.themeToggleLightLabel}
         data-dark-label={nav.themeToggleDarkLabel}
         aria-label={nav.themeToggleDarkLabel}
-        class="text-ink-soft dark:text-ink-dark-soft hover:text-ink dark:hover:text-ink-dark inline-flex h-8 w-8 items-center justify-center rounded-[var(--v-radius)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+        class="text-ink-soft hover:text-ink inline-flex h-8 w-8 items-center justify-center rounded-[var(--v-radius)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
       >
         <Icon name="sun" class="hidden h-4 w-4 dark:block" />
         <Icon name="moon" class="block h-4 w-4 dark:hidden" />
@@ -64,7 +64,7 @@ const navItems = [
         aria-label={nav.menuLabel}
         aria-expanded="false"
         aria-controls="variant-mobile-menu"
-        class="text-ink-soft dark:text-ink-dark-soft inline-flex h-8 w-8 items-center justify-center rounded-[var(--v-radius)] md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+        class="text-ink-soft inline-flex h-8 w-8 items-center justify-center rounded-[var(--v-radius)] md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
       >
         <Icon name="menu" class="h-4 w-4" />
       </button>
@@ -75,7 +75,7 @@ const navItems = [
     id="variant-mobile-menu"
     data-mobile-menu
     hidden
-    class="border-line dark:border-line-dark flex flex-col gap-1 border-t px-5 py-3 md:hidden"
+    class="border-line flex flex-col gap-1 border-t px-5 py-3 md:hidden"
     aria-label={nav.menuLabel}
   >
     {
