@@ -1,0 +1,21 @@
+---
+import PreviewLayout from '../../../layouts/PreviewLayout.astro';
+import { VARIANTS, previewPath } from '../../../variants/registry';
+import { en } from '../../../content/en';
+
+export function getStaticPaths() {
+  return VARIANTS.map((variant) => ({
+    params: { variant: variant.slug },
+    props: { variant },
+  }));
+}
+
+const { variant } = Astro.props;
+---
+
+<PreviewLayout
+  variant={variant}
+  content={en}
+  altHref={previewPath(variant.slug, 'ar')}
+  previewHref={previewPath(variant.slug, 'en')}
+/>

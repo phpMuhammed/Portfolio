@@ -1,0 +1,8 @@
+---
+interface Props {
+  currentSlug: string;
+  locale: 'en' | 'ar';
+}
+const { currentSlug } = Astro.props;
+---
+<div data-variant-switcher data-current={currentSlug}></div>

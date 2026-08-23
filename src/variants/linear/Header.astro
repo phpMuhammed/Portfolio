@@ -1,0 +1,13 @@
+---
+import type { VariantHeaderProps } from '../_types';
+const { content, altHref, previewHref } = Astro.props as VariantHeaderProps;
+---
+
+<header data-site-header class="border-line dark:border-line-dark sticky top-0 z-40 border-b">
+  <div class="mx-auto flex max-w-[var(--v-container)] items-center justify-between px-5 py-4">
+    <a href={previewHref} class="font-semibold">{content.identity.name}</a>
+    <a href={altHref} hreflang={content.htmlLangAlt} data-lang-toggle>
+      {content.nav.languageToggleLabel}
+    </a>
+  </div>
+</header>

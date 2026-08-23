@@ -1,0 +1,8 @@
+---
+import type { VariantFooterProps } from '../_types';
+const { content } = Astro.props as VariantFooterProps;
+---
+
+<footer class="border-line dark:border-line-dark border-t px-5 py-8 text-sm">
+  <div class="mx-auto max-w-[var(--v-container)]">{content.identity.name}</div>
+</footer>
