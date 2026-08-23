@@ -1,3 +1,50 @@
 [data-design='linear'] {
+  --color-paper: #fcfcfd;
+  --color-paper-raised: #ffffff;
+  --color-ink: #08090a;
+  --color-ink-soft: #6b6f76;
+  --color-line: #e6e6e8;
+  --color-accent: #5e6ad2;
+
   --v-container: 64rem;
+  --v-radius: 8px;
+  --v-step: 6rem;
+  --v-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --v-dur: 150ms;
+}
+
+.dark[data-design='linear'] {
+  --color-paper: #08090a;
+  --color-paper-raised: #101113;
+  --color-ink: #f7f8f8;
+  --color-ink-soft: #8a8f98;
+  --color-line: #1c1d20;
+  --color-accent: #7c86e8;
+}
+
+[data-design='linear'] body {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+  font-size: 15px;
+}
+
+[data-design='linear'][dir='rtl'] body {
+  font-family: var(--font-arabic);
+  letter-spacing: normal;
+  line-height: 1.85;
+}
+
+/* Small uppercase mono section labels are this variant's signature. */
+[data-design='linear'] .v-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+[data-design='linear'][dir='rtl'] .v-eyebrow {
+  text-transform: none;
+  letter-spacing: normal;
 }
