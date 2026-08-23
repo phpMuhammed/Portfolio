@@ -1,0 +1,198 @@
+---
+import Icon from '../../components/Icon.astro';
+import type { VariantSectionProps } from '../_types';
+
+const { content } = Astro.props as VariantSectionProps;
+const { identity, hero, contact } = content;
+
+const CV_PATH = '/cv/Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
+const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
+---
+
+<section class="relative mx-auto max-w-[var(--v-container)] px-6 pb-16 pt-24 text-center">
+  {/* Particle network backdrop — see the <script> below for why this isn't NetworkBackground.astro. */}
+  <div id="network-bg" class="network-bg" aria-hidden="true"></div>
+  <div class="v-hero-glow" aria-hidden="true"></div>
+
+  <div class="reveal flex flex-col items-center">
+    <p class="v-mono text-ink-soft">{identity.subtitle}</p>
+    <h1 class="mt-5 text-5xl font-semibold tracking-[-0.03em] md:text-7xl">{identity.name}</h1>
+    <p class="text-ink-soft mt-4 text-xl font-medium md:text-2xl">{identity.title}</p>
+  </div>
+
+  <p
+    class="reveal text-ink-soft mx-auto mt-8 max-w-[62ch] text-lg leading-relaxed md:text-xl"
+    style="--fade-delay: 80ms"
+  >
+    {hero.positioning}
+  </p>
+
+  <p class="v-mono reveal mt-4" style="--fade-delay: 140ms">
+    {identity.location} · {identity.availability}
+  </p>
+
+  <div class="reveal mt-8 flex flex-wrap items-center justify-center gap-3" style="--fade-delay: 200ms">
+    <a
+      href={CV_PATH}
+      download={CV_FILENAME}
+      class="text-black inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      style="background: var(--color-accent); box-shadow: var(--v-glow);"
+    >
+      <Icon name="download" class="h-4 w-4" />
+      {hero.downloadCvLabel}
+    </a>
+    <a
+      href={`mailto:${contact.email}`}
+      class="border-line hover:border-[var(--color-accent)] inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+    >
+      {hero.getInTouchLabel}
+    </a>
+  </div>
+
+  <div class="reveal mt-8 flex flex-wrap items-center justify-center gap-5" style="--fade-delay: 260ms">
+    <a
+      href={contact.github}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="v-mono text-ink-soft hover:text-[var(--color-accent-text)] inline-flex items-center gap-2 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      aria-label={`${hero.githubLabel} — opens in new tab`}
+    >
+      <Icon name="github" class="h-4 w-4" />
+      <span>{hero.githubLabel}</span>
+    </a>
+    <a
+      href={contact.linkedin}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="v-mono text-ink-soft hover:text-[var(--color-accent-text)] inline-flex items-center gap-2 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      aria-label={`${hero.linkedinLabel} — opens in new tab`}
+    >
+      <Icon name="linkedin" class="h-4 w-4" />
+      <span>{hero.linkedinLabel}</span>
+    </a>
+    <a
+      href={`mailto:${contact.email}`}
+      class="v-mono text-ink-soft hover:text-[var(--color-accent-text)] inline-flex items-center gap-2 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      aria-label={`${hero.emailLabel}: ${contact.email}`}
+    >
+      <Icon name="mail" class="h-4 w-4" />
+      <span dir="ltr">{contact.email}</span>
+    </a>
+    <a
+      href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+      class="v-mono text-ink-soft hover:text-[var(--color-accent-text)] inline-flex items-center gap-2 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      aria-label={`${hero.phoneLabel}: ${contact.phone}`}
+    >
+      <Icon name="phone" class="h-4 w-4" />
+      <span dir="ltr">{contact.phone}</span>
+    </a>
+  </div>
+</section>
+
+<script>
+  // Reused verbatim (mount logic only) from src/components/NetworkBackground.astro.
+  // That component's own CSS rules in global.css are scoped to [data-design='v2'],
+  // which does not match this 'volt' preview page — the equivalent rules live in
+  // this variant's theme.css instead, under [data-design='volt'] .network-bg.
+  // NetworkBackground.astro itself is left untouched; this is the one narrow,
+  // documented exception to "no <script> tags in variant files" — VoltAgent is
+  // the fork that keeps the site's particle backdrop. The prefers-reduced-motion
+  // guard below is preserved unchanged.
+  const host = document.getElementById('network-bg');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (host && !reduceMotion.matches) {
+    const root = document.documentElement;
+
+    // Single source of truth for the colour lives in CSS (`.network-bg { color }`),
+    // so the graph tracks the accent token in both themes.
+    const accent = () => getComputedStyle(host).color;
+
+    const options = () => {
+      const narrow = window.innerWidth < 768;
+      const color = accent();
+
+      return {
+        fullScreen: { enable: false },
+        detectRetina: true,
+        fpsLimit: 60,
+        pauseOnBlur: true,
+        pauseOnOutsideViewport: true,
+        particles: {
+          number: { value: narrow ? 26 : 52 },
+          color: { value: color },
+          links: {
+            enable: true,
+            color,
+            distance: narrow ? 110 : 145,
+            opacity: 0.22,
+            width: 1,
+          },
+          move: {
+            enable: true,
+            speed: 0.35,
+            direction: 'none' as const,
+            outModes: { default: 'out' as const },
+          },
+          opacity: { value: { min: 0.15, max: 0.4 } },
+          size: { value: { min: 1, max: 2.2 } },
+        },
+        interactivity: {
+          // Pointer is tracked on the window so the canvas can stay
+          // `pointer-events: none` and never swallow a click.
+          detectsOn: 'window' as const,
+          events: {
+            onHover: { enable: !narrow, mode: 'grab' },
+            resize: { enable: true },
+          },
+          modes: { grab: { distance: 170, links: { opacity: 0.4 } } },
+        },
+      };
+    };
+
+    let container: { destroy: () => void } | undefined;
+    let engine: typeof import('@tsparticles/engine').tsParticles | undefined;
+
+    const mount = async () => {
+      if (!engine) {
+        const [{ tsParticles }, { loadSlim }] = await Promise.all([
+          import('@tsparticles/engine'),
+          import('@tsparticles/slim'),
+        ]);
+        await loadSlim(tsParticles);
+        engine = tsParticles;
+      }
+      container = await engine.load({ id: 'network-bg', options: options() });
+    };
+
+    const remount = () => {
+      container?.destroy();
+      container = undefined;
+      void mount();
+    };
+
+    // Defer past first paint so the canvas never competes with content.
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => void mount(), { timeout: 1500 });
+    } else {
+      setTimeout(() => void mount(), 300);
+    }
+
+    // Theme toggle rewrites `.dark` on <html>; particle colours are baked in
+    // at load time, so rebuild the graph when it flips.
+    let themeTimer: number;
+    new MutationObserver(() => {
+      window.clearTimeout(themeTimer);
+      themeTimer = window.setTimeout(remount, 120);
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+    reduceMotion.addEventListener('change', (event) => {
+      if (event.matches) {
+        container?.destroy();
+        container = undefined;
+      } else if (!container) {
+        void mount();
+      }
+    });
+  }
+</script>
