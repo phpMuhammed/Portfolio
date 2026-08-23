@@ -1,8 +1,62 @@
 ---
+import { VARIANTS, previewPath } from '../../variants/registry';
+import type { VariantSlug } from '../../variants/_types';
+
 interface Props {
-  currentSlug: string;
+  currentSlug: VariantSlug;
   locale: 'en' | 'ar';
 }
-const { currentSlug } = Astro.props;
+
+const { currentSlug, locale } = Astro.props;
 ---
-<div data-variant-switcher data-current={currentSlug}></div>
+
+<nav
+  aria-label="Design variant switcher"
+  dir="ltr"
+  class="fixed inset-inline-0 bottom-0 z-[100] flex items-center justify-center gap-1 border-t border-neutral-700 bg-neutral-900/95 px-3 py-2 backdrop-blur"
+  style="font-family: ui-sans-serif, system-ui, sans-serif;"
+>
+  {
+    VARIANTS.map((variant) => (
+      <a
+        href={previewPath(variant.slug, locale)}
+        data-variant-switcher-link
+        aria-current={variant.slug === currentSlug ? 'page' : 'false'}
+        class="rounded-md px-3 py-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white aria-[current=page]:bg-white aria-[current=page]:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        {variant.label}
+      </a>
+    ))
+  }
+
+  <span class="mx-1 h-4 w-px bg-neutral-700" aria-hidden="true"></span>
+
+  <a
+    href="/preview"
+    class="rounded-md px-3 py-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+  >
+    All
+  </a>
+</nav>
+
+<script>
+  const KEY = 'preview:scroll';
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-variant-switcher-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      sessionStorage.setItem(KEY, String(window.scrollY));
+    });
+  });
+
+  const stored = sessionStorage.getItem(KEY);
+
+  if (stored !== null) {
+    sessionStorage.removeItem(KEY);
+    const y = Number(stored);
+    if (Number.isFinite(y) && y > 0) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'auto' }));
+      });
+    }
+  }
+</script>
