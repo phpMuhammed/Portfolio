@@ -1,0 +1,8 @@
+---
+import type { VariantSectionProps } from '../_types';
+const { content } = Astro.props as VariantSectionProps;
+---
+
+<section id="work" class="mx-auto max-w-[var(--v-container)] px-6 py-16">
+  <h2 class="text-2xl font-semibold">{content.work.heading}</h2>
+</section>
