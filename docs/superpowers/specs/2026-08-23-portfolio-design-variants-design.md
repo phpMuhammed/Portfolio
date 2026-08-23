@@ -153,6 +153,15 @@ The forks own only what is visual. Everything else lives once, in the layout.
 - The `IntersectionObserver` reveal script + the `<noscript>` fallback
 - Skip-to-content link, `<main id="content">`
 - `<VariantSwitcher>`
+- **All header behaviour JS**, driven by `data-*` hooks rather than IDs:
+  theme toggle, mobile menu open/close, scrollspy `aria-current`, and the
+  anchor-preserving language toggle. `src/components/Header.astro` currently
+  carries ~100 lines of this; copying it into five forks would guarantee drift
+  and make the comparison partly about which fork's JS is buggier. Instead the
+  layout binds once to `[data-theme-toggle]`, `[data-mobile-toggle]`,
+  `[data-mobile-menu]`, `[data-nav-link]`, and `[data-lang-toggle]`. Each fork's
+  Header emits those attributes on whatever markup its design calls for and
+  ships **no `<script>` of its own**.
 
 **PreviewLayout deliberately does NOT carry:** canonical URL, hreflang, OG tags,
 Twitter tags, or JSON-LD. Preview pages are `noindex`; duplicating the live
