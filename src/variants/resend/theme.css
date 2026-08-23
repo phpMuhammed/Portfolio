@@ -1,0 +1,61 @@
+[data-design='resend'] {
+  --color-paper: #ffffff;
+  --color-paper-raised: #fafafa;
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #737373;
+  --color-line: #ededed;
+  --color-accent: #5b7083;
+
+  --v-container: 46rem;
+  --v-radius: 4px;
+  --v-step: 5rem;
+}
+
+.dark[data-design='resend'] {
+  --color-paper: #0c0c0c;
+  --color-paper-raised: #121212;
+  --color-ink: #e8e8e8;
+  --color-ink-soft: #7a7a7a;
+  --color-line: #202020;
+  --color-accent: #8ba3b8;
+}
+
+[data-design='resend'] body {
+  font-family: var(--font-sans); /* Inter for prose */
+  letter-spacing: -0.01em;
+}
+
+/* The prose/mono split IS this variant's typographic system. */
+[data-design='resend'] .v-meta {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--color-ink-soft);
+}
+
+/*
+  A 46rem measure is tight for Arabic. Looser leading is required or the
+  page becomes unreadable — this is the fork most likely to fail RTL review.
+*/
+[data-design='resend'][dir='rtl'] body {
+  font-family: var(--font-arabic);
+  letter-spacing: normal;
+  line-height: 1.9;
+}
+
+/*
+  IBM Plex Mono has no Arabic coverage. Latin-only data (dates, emails, URLs,
+  tech tags) may stay mono and must be marked dir="ltr" in the markup. Arabic
+  prose never uses .v-meta.
+*/
+[data-design='resend'][dir='rtl'] .v-meta {
+  font-family: var(--font-arabic);
+}
+
+[data-design='resend'][dir='rtl'] .v-meta[dir='ltr'] {
+  font-family: var(--font-mono);
+}
+
+[data-design='resend'] .reveal {
+  transform: none;
+}

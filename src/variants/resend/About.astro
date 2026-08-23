@@ -1,0 +1,24 @@
+---
+import type { VariantSectionProps } from '../_types';
+
+const { content } = Astro.props as VariantSectionProps;
+const { about } = content;
+---
+
+<!-- Single column throughout — no side-by-side grid for education/languages. -->
+<section id="about" class="mx-auto max-w-[var(--v-container)] px-6 pt-[var(--v-step)]">
+  <h2 class="reveal text-xl font-semibold tracking-tight md:text-2xl">{about.heading}</h2>
+
+  <p class="text-ink-soft reveal mt-6">{about.summary}</p>
+
+  <div class="reveal mt-8 flex flex-col gap-6" style="--fade-delay: 60ms">
+    <div>
+      <p class="v-meta">{about.educationHeading}</p>
+      <h3 class="mt-1 font-medium">{about.education}</h3>
+    </div>
+    <div>
+      <p class="v-meta">{about.languagesHeading}</p>
+      <h3 class="mt-1 font-medium">{about.languages}</h3>
+    </div>
+  </div>
+</section>
