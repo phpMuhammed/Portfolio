@@ -1,0 +1,98 @@
+---
+import type { VariantSectionProps } from '../_types';
+
+const { content } = Astro.props as VariantSectionProps;
+const { work } = content;
+
+/* Grid-span fix for exactly 4 entries in a 2-col grid: flagship (index 0) and
+   the most recent entry (index length-1) both span the full width, the two
+   middle entries span one column each. 2+1+1+2 = 6 units / 2 cols = 3 whole
+   rows, so no empty ghost cell shows the grid gap colour through. */
+---
+
+<section id="work" class="mx-auto max-w-[var(--v-container)] px-6 pt-[var(--v-step)]">
+  <h2 class="reveal text-2xl font-semibold tracking-tight md:text-3xl">{work.heading}</h2>
+
+  <div class="mt-10 grid gap-5 md:grid-cols-2">
+    {
+      work.entries.map((entry, i) => (
+        <article
+          class:list={[
+            'v-glass reveal flex flex-col gap-4 overflow-hidden p-6',
+            (entry.flagship || i === work.entries.length - 1) && 'md:col-span-2',
+          ]}
+          style={`--v-tint: ${entry.accentColor}; --fade-delay: ${i * 70}ms;`}
+        >
+          <span aria-hidden="true" class="absolute start-0 end-0 top-0 h-1" style="background: var(--v-tint);" />
+
+          <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+            <h3 class="text-base font-semibold md:text-lg">{entry.name}</h3>
+            <span class="shrink-0 font-mono text-xs text-ink-soft" dir="ltr">
+              {entry.dates}
+            </span>
+          </div>
+
+          <p class="text-sm text-ink-soft">
+            {entry.role}
+            {entry.subLabel ? ` · ${entry.subLabel}` : ''}
+          </p>
+
+          {entry.metricBadge && (
+            <span
+              class="v-tint-text inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold"
+              style="background: color-mix(in srgb, var(--v-tint) 18%, transparent);"
+            >
+              {entry.metricBadge}
+            </span>
+          )}
+
+          <p class="text-sm leading-relaxed text-ink">{entry.description}</p>
+
+          <ul class="hidden list-none flex-col gap-1.5 text-sm text-ink-soft md:flex">
+            {entry.highlights.map((point) => (
+              <li class="flex gap-2.5">
+                <span aria-hidden="true" class="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-[var(--color-line)]" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="flex flex-wrap gap-1.5" dir="ltr">
+            {entry.techTags.map((tag) => (
+              <span class="rounded-md border border-[var(--color-line)] bg-[var(--v-surface)] px-2 py-0.5 font-mono text-xs text-ink-soft">
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {(entry.website || entry.linkedin) && (
+            <div class="mt-auto flex flex-wrap gap-4 pt-2 text-sm font-medium">
+              {entry.website && (
+                <a
+                  href={entry.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="v-tint-text inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                >
+                  {entry.websiteLinkLabel ?? work.websiteLabel}
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
+              {entry.linkedin && (
+                <a
+                  href={entry.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="v-tint-text inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                >
+                  {entry.linkedinLinkLabel ?? work.linkedinLabel}
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </div>
+          )}
+        </article>
+      ))
+    }
+  </div>
+</section>
