@@ -1,0 +1,143 @@
+---
+import '@fontsource/ibm-plex-mono/400.css';
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import ArticleList from './ArticleList.astro';
+import { articlePath, splitId } from '../lib/articles';
+import { formatDate } from '../lib/date';
+import type { ArticleRoute } from '../lib/collection';
+import type { SiteContent } from '../content/types';
+
+interface Props extends ArticleRoute {
+  content: SiteContent;
+}
+
+const { content, article, articles, altPath } = Astro.props;
+const { locale } = content;
+const rendered = article && (await render(article));
+
+const page = article
+  ? {
+      title: article.data.title,
+      description: article.data.description,
+      path: articlePath(locale, splitId(article.id).slug),
+      altPath,
+      type: 'article' as const,
+    }
+  : {
+      title: content.articles.heading,
+      description: content.articles.indexDescription,
+      path: articlePath(locale),
+      altPath,
+    };
+---
+
+<Layout content={content} page={page}>
+  <div class="wrap section">
+    {
+      article && rendered ? (
+        <article>
+          <a class="link" href={articlePath(locale)}>
+            {content.articles.allLabel}
+          </a>
+          <h1>{article.data.title}</h1>
+          <time class="soft" datetime={article.data.date.toISOString().slice(0, 10)}>
+            {formatDate(article.data.date, locale)}
+          </time>
+          <div class="prose">
+            <rendered.Content />
+          </div>
+        </article>
+      ) : (
+        <>
+          <h1>{content.articles.heading}</h1>
+          <ArticleList articles={articles} locale={locale} headingLevel="h2" />
+        </>
+      )
+    }
+  </div>
+</Layout>
+
+<style>
+  article {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  h1 {
+    margin-block: 1.5rem 0.75rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+  }
+
+  .prose {
+    margin-top: 2.5rem;
+    font-size: 1.125rem;
+  }
+
+  .prose :global(> * + *) {
+    margin-top: 1.25em;
+  }
+
+  .prose :global(:is(h2, h3)) {
+    margin-top: 2em;
+  }
+
+  .prose :global(h2) {
+    font-size: 1.625rem;
+  }
+
+  .prose :global(h3) {
+    font-size: 1.25rem;
+  }
+
+  .prose :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .prose :global(ul) {
+    padding-inline-start: 1.5rem;
+    list-style: disc;
+  }
+
+  .prose :global(ol) {
+    padding-inline-start: 1.5rem;
+    list-style: decimal;
+  }
+
+  .prose :global(blockquote) {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid var(--ink);
+  }
+
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Code reads left to right in both languages. */
+  .prose :global(:is(pre, code)) {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 0.9375rem;
+  }
+
+  .prose :global(pre) {
+    overflow-x: auto;
+    padding: 1.25rem;
+    border-radius: 0.375rem;
+    text-align: left;
+  }
+
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose :global(:is(th, td)) {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    text-align: start;
+  }
+</style>

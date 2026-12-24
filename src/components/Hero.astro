@@ -1,93 +1,147 @@
 ---
-import Icon from './Icon.astro';
-import { DESIGN_V2 } from '../config/design';
+import { CV_PATH } from '../content/shared';
 import type { SiteContent } from '../content/types';
 
 interface Props {
   content: SiteContent;
 }
 
-const { content } = Astro.props;
-const { identity, hero, contact } = content;
-
-const CV_PATH = '/cv/Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
-const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
+const { identity, hero } = Astro.props.content;
 ---
 
-<section class="relative mx-auto max-w-[960px] px-5 pb-16 pt-16 md:pb-24 md:pt-24">
-  {DESIGN_V2 && <div class="hero-glow" aria-hidden="true" />}
+<section class="wrap hero">
+  <h1>{identity.name}</h1>
+  <p class="role soft">{identity.title}</p>
 
-  <div class="reveal">
-    <p class="text-ink-soft dark:text-ink-dark-soft font-mono text-sm">{identity.subtitle}</p>
-    <h1 class="mt-4 text-4xl font-bold tracking-tighter md:text-6xl">{identity.name}</h1>
-    <p class="text-accent dark:text-accent-dark mt-3 text-xl font-semibold md:text-2xl">{identity.title}</p>
-  </div>
-
-  <p class="reveal mt-6 max-w-[65ch] text-lg leading-relaxed md:text-xl" style="--fade-delay: 100ms">
-    {hero.positioning}
+  <p class="statement display">
+    {
+      hero.statement.map(({ text, scene }) =>
+        scene ? <a href={`#${scene}`} class={`field field-${scene}`}>{text}</a> : <Fragment>{text}</Fragment>
+      )
+    }
   </p>
 
-  <p
-    class="reveal text-ink-soft dark:text-ink-dark-soft mt-4 font-mono text-sm"
-    style="--fade-delay: 150ms"
-  >
-    {identity.location} · {identity.availability}
-  </p>
-
-  <div class="reveal mt-8 flex flex-wrap items-center gap-4" style="--fade-delay: 200ms">
-    <a
-      href={CV_PATH}
-      download={CV_FILENAME}
-      class="bg-ink text-paper dark:bg-ink-dark dark:text-paper-dark hover:bg-accent dark:hover:bg-accent-dark inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      <Icon name="download" class="h-4 w-4" />
-      {hero.downloadCvLabel}
-    </a>
-    <a
-      href={`mailto:${contact.email}`}
-      class="border-line dark:border-line-dark hover:border-accent dark:hover:border-accent-dark inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-semibold transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      {hero.getInTouchLabel}
-    </a>
+  <div class="actions">
+    <a class="button" href="#contact" data-enquiry="job">{hero.hireLabel}</a>
+    <a class="button quiet" href={CV_PATH} download>{hero.downloadCvLabel}</a>
+    <p class="soft">{identity.location}<br />{identity.availability}</p>
   </div>
 
-  <div
-    class="reveal text-ink-soft dark:text-ink-dark-soft mt-8 flex flex-wrap items-center gap-5 text-sm"
-    style="--fade-delay: 250ms"
-  >
-    <a
-      href={contact.github}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="hover:text-accent dark:hover:text-accent-dark inline-flex items-center gap-2 transition-colors"
-      aria-label={`${hero.githubLabel} — opens in new tab`}
-    >
-      <Icon name="github" class="h-4 w-4" />
-      <span class="font-mono">{hero.githubLabel}</span>
-    </a>
-    <a
-      href={contact.linkedin}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="hover:text-accent dark:hover:text-accent-dark inline-flex items-center gap-2 transition-colors"
-      aria-label={`${hero.linkedinLabel} — opens in new tab`}
-    >
-      <Icon name="linkedin" class="h-4 w-4" />
-      <span class="font-mono">{hero.linkedinLabel}</span>
-    </a>
-    <a
-      href={`mailto:${contact.email}`}
-      class="hover:text-accent dark:hover:text-accent-dark inline-flex items-center gap-2 transition-colors"
-    >
-      <Icon name="mail" class="h-4 w-4" />
-      <span class="font-mono">{contact.email}</span>
-    </a>
-    <a
-      href={`tel:${contact.phone.replace(/\s+/g, '')}`}
-      class="hover:text-accent dark:hover:text-accent-dark inline-flex items-center gap-2 transition-colors"
-    >
-      <Icon name="phone" class="h-4 w-4" />
-      <span class="font-mono" dir="ltr">{contact.phone}</span>
-    </a>
-  </div>
+  <ul class="facts">
+    {
+      hero.facts.map(({ scene, name, fact }) => (
+        <li>
+          <a href={`#${scene}`}>
+            <strong>{name}</strong>
+            <span class="soft">{fact}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .role {
+    margin-top: 0.25rem;
+  }
+
+  .statement {
+    max-width: 19em;
+    margin-block: clamp(1.75rem, 4vw, 3rem);
+    font-size: clamp(2.125rem, 5.4vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: wrap;
+  }
+
+  [dir='rtl'] .statement {
+    line-height: 1.6;
+  }
+
+  .statement a {
+    padding: 0 0.18em 0.06em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .statement a:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .statement a:focus-visible {
+    outline-color: var(--ink);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .actions p {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .facts {
+    display: grid;
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts a {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-block: 1rem;
+  }
+
+  .facts li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts strong {
+    font-family: var(--display);
+    font-weight: 600;
+  }
+
+  .facts a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (min-width: 48rem) {
+    .statement a {
+      white-space: nowrap;
+    }
+
+    .actions p {
+      margin-inline-start: 1.25rem;
+    }
+
+    .facts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .facts a {
+      flex-direction: column;
+      padding-block: 1.25rem 2rem;
+    }
+
+    .facts li + li {
+      border-top: 0;
+    }
+  }
+</style>

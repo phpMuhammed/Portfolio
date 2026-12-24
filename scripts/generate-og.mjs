@@ -16,112 +16,62 @@ function loadFont(pkg, file) {
   return readFileSync(path.join(fontsDir, pkg, 'files', file));
 }
 
-const fonts = [
-  { name: 'Inter', weight: 500, style: 'normal', data: loadFont('inter', 'inter-latin-500-normal.woff') },
-  { name: 'Inter', weight: 700, style: 'normal', data: loadFont('inter', 'inter-latin-700-normal.woff') },
-  { name: 'IBM Plex Sans Arabic', weight: 400, style: 'normal', data: loadFont('ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-arabic-400-normal.woff') },
-  { name: 'IBM Plex Sans Arabic', weight: 500, style: 'normal', data: loadFont('ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-arabic-500-normal.woff') },
-  { name: 'IBM Plex Sans Arabic', weight: 700, style: 'normal', data: loadFont('ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-arabic-700-normal.woff') },
-  { name: 'IBM Plex Sans Arabic', weight: 400, style: 'normal', data: loadFont('ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-latin-400-normal.woff') },
-  { name: 'IBM Plex Sans Arabic', weight: 500, style: 'normal', data: loadFont('ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-latin-500-normal.woff') },
-  { name: 'IBM Plex Sans Arabic', weight: 700, style: 'normal', data: loadFont('ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-latin-700-normal.woff') },
-  { name: 'IBM Plex Mono', weight: 400, style: 'normal', data: loadFont('ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff') },
-];
+const font = (name, pkg, subset, weight) => ({
+  name,
+  weight,
+  style: 'normal',
+  data: loadFont(pkg, `${pkg}-${subset}-${weight}-normal.woff`),
+});
 
-function buildTree({ name, title, subtitle, dir }) {
-  const isRtl = dir === 'rtl';
-  const align = isRtl ? 'flex-end' : 'flex-start';
-  const textAlign = isRtl ? 'right' : 'left';
-  const fontFamily = isRtl ? 'IBM Plex Sans Arabic, Inter' : 'Inter, IBM Plex Sans Arabic';
+const fonts = ['arabic', 'latin'].flatMap((subset) => [
+  font(`Alexandria ${subset}`, 'alexandria', subset, 500),
+  font(`Alexandria ${subset}`, 'alexandria', subset, 600),
+]);
 
-  return {
-    type: 'div',
-    props: {
-      style: {
-        width: WIDTH,
-        height: HEIGHT,
-        display: 'flex',
-        position: 'relative',
-        backgroundColor: '#0a0a0a',
+const NAME_GAP = -55;
+const FIELDS = ['#005fd6', '#8cc414', '#f5c33e'];
+
+const box = (style, children) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
+
+// satori has no bidi support: it lays words out left to right. For Arabic, place each
+// word ourselves from the right, keeping a run of Latin words together. It also measures
+// Arabic before joining the letters, so boxes come out too wide: `gap` corrects for that.
+const line = (style, text, dir, gap = style.fontSize * 0.28) =>
+  dir === 'rtl'
+    ? box(
+        { ...style, flexDirection: 'row-reverse' },
+        text.match(/[A-Za-z]+(?: [A-Za-z]+)*|\S+/g).map((word, i) => box({ marginRight: i ? gap : 0 }, word))
+      )
+    : box(style, text);
+
+function buildTree({ name, title, projects, dir }) {
+  const align = dir === 'rtl' ? 'flex-end' : 'flex-start';
+  const fields = projects.map((project, i) =>
+    box(
+      {
+        flex: 1,
+        alignItems: 'flex-end',
+        justifyContent: align,
+        padding: '0 40px 32px',
+        backgroundColor: FIELDS[i],
+        color: i === 0 ? '#ffffff' : '#14171a',
+        fontSize: 44,
+        fontWeight: 600,
       },
-      children: [
-        {
-          type: 'div',
-          props: {
-            style: {
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              width: 10,
-              height: HEIGHT,
-              backgroundColor: '#0f766e',
-              display: 'flex',
-            },
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            style: {
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: align,
-              justifyContent: 'center',
-              height: HEIGHT,
-              paddingLeft: 80,
-              paddingRight: 80,
-            },
-            children: [
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    display: 'flex',
-                    fontFamily,
-                    fontWeight: 700,
-                    fontSize: 64,
-                    color: '#f3f2f0',
-                    textAlign,
-                  },
-                  children: name,
-                },
-              },
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    display: 'flex',
-                    fontFamily,
-                    fontWeight: 500,
-                    fontSize: 34,
-                    color: '#2dd4bf',
-                    textAlign,
-                    marginTop: 18,
-                  },
-                  children: title,
-                },
-              },
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    display: 'flex',
-                    fontFamily: `IBM Plex Mono, ${fontFamily}`,
-                    fontWeight: 400,
-                    fontSize: 24,
-                    color: '#b8b5b0',
-                    textAlign,
-                    marginTop: 20,
-                  },
-                  children: subtitle,
-                },
-              },
-            ],
-          },
-        },
-      ],
-    },
-  };
+      project
+    )
+  );
+
+  return box(
+    { width: WIDTH, height: HEIGHT, flexDirection: 'column', backgroundColor: '#fbfcfc', color: '#14171a', fontFamily: 'Alexandria latin, Alexandria arabic' },
+    [
+      box({ height: 390, flexDirection: 'column', justifyContent: 'center', alignItems: align, padding: '0 40px' }, [
+        line({ fontSize: 88, fontWeight: 600 }, name, dir, NAME_GAP),
+        line({ fontSize: 38, fontWeight: 500, marginTop: 12 }, title, dir),
+      ]),
+      box({ flex: 1 }, dir === 'rtl' ? fields.reverse() : fields),
+    ]
+  );
 }
 
 const images = [
@@ -129,14 +79,14 @@ const images = [
     file: 'og-en.png',
     name: 'Mohammed Musabeh',
     title: 'Senior Full Stack Developer',
-    subtitle: 'Backend Architecture · Laravel & PHP',
+    projects: ['iStoria', 'CapTab', 'Darent'],
     dir: 'ltr',
   },
   {
     file: 'og-ar.png',
     name: 'محمد مصبح',
     title: 'مطوّر Full Stack أول',
-    subtitle: 'هندسة الأنظمة الخلفية · Laravel و PHP',
+    projects: ['iStoria', 'CapTab', 'Darent'],
     dir: 'rtl',
   },
 ];

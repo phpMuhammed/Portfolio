@@ -5,12 +5,16 @@ interface Props {
   content: SiteContent;
 }
 
-const { content } = Astro.props;
-const year = new Date().getFullYear();
+const { identity } = Astro.props.content;
 ---
 
-<footer class="border-line dark:border-line-dark border-t">
-  <div class="text-ink-soft dark:text-ink-dark-soft mx-auto max-w-[960px] px-5 py-6 text-sm">
-    {content.identity.name} · {year}
-  </div>
+<footer>
+  <div class="wrap soft">{identity.name} {new Date().getFullYear()}</div>
 </footer>
+
+<style>
+  footer {
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--rule);
+  }
+</style>

@@ -6,22 +6,9 @@ export interface MetaContent {
   description: string;
 }
 
-export interface NavContent {
-  work: string;
-  skills: string;
-  about: string;
-  contact: string;
-  languageToggleLabel: string;
-  themeToggleLightLabel: string;
-  themeToggleDarkLabel: string;
-  skipToContent: string;
-  menuLabel: string;
-}
-
 export interface IdentityContent {
   name: string;
   title: string;
-  subtitle: string;
   location: string;
   availability: string;
 }
@@ -33,76 +20,130 @@ export interface ContactInfo {
   linkedin: string;
 }
 
-export interface HeroContent {
-  positioning: string;
-  downloadCvLabel: string;
-  getInTouchLabel: string;
-  githubLabel: string;
-  linkedinLabel: string;
-  emailLabel: string;
-  phoneLabel: string;
+export interface NavContent {
+  work: string;
+  articles: string;
+  about: string;
+  contact: string;
+  languageToggleLabel: string;
+  themeToggleLightLabel: string;
+  themeToggleDarkLabel: string;
+  skipToContent: string;
+  menuLabel: string;
 }
 
-export interface WorkEntry {
-  slug: 'istoria' | 'onestudio' | 'darent' | 'captab';
-  flagship?: boolean;
+export type SceneId = 'istoria' | 'captab' | 'darent';
+
+export interface HeroContent {
+  /** The statement, split so each phrase can link to the scene that shows it. */
+  statement: { text: string; scene?: SceneId }[];
+  facts: { scene: SceneId; name: string; fact: string }[];
+  hireLabel: string;
+  downloadCvLabel: string;
+}
+
+export interface ProjectContent {
   name: string;
+  problem: string;
+  /** Three at most. Every line must be traceable to the CV. */
+  did: string[];
   role: string;
-  subLabel?: string;
   dates: string;
-  metricBadge?: string;
-  website?: string;
-  linkedin?: string;
-  description: string;
-  highlights: string[];
-  techTags: string[];
-  accentColor: string;
-  websiteLinkLabel?: string;
-  linkedinLinkLabel?: string;
+  tech: string;
+  links: { label: string; href: string }[];
+}
+
+export interface IstoriaScene {
+  loadLabel: string;
+  levels: { low: string; medium: string; high: string };
+  source: string;
+  lanes: Record<'cache' | 'queue' | 'database', { name: string; note: string }>;
+  status: { low: string; medium: string; high: string };
+}
+
+export interface CaptabScene {
+  pharmacy: string;
+  server: string;
+  salesLabel: string;
+  sellLabel: string;
+  cutLabel: string;
+  reconnectLabel: string;
+  connected: string;
+  disconnected: string;
+  /** Shown only when the buttons work. */
+  hint: string;
+  status: { online: string; offline: string; reconnected: string; soldOnline: string; soldOffline: string };
+}
+
+export interface DarentExchange {
+  service: string;
+  title: string;
+  request: string;
+  action: string;
+  waiting: string;
+  done: string;
+  idle: string;
+  again: string;
 }
 
 export interface WorkSectionContent {
   heading: string;
-  websiteLabel: string;
-  linkedinLabel: string;
-  entries: WorkEntry[];
+  simulationLabel: string;
+  opensInNewTab: string;
+  istoria: ProjectContent & { scene: IstoriaScene };
+  captab: ProjectContent & { scene: CaptabScene };
+  darent: ProjectContent & { scene: { self: string; exchange: DarentExchange } };
 }
 
-export interface SkillGroup {
-  label: string;
-  items: string[];
-}
-
-export interface SkillsSectionContent {
+export interface ExperienceContent {
   heading: string;
-  groups: SkillGroup[];
+  entries: { company: string; logo: string; role: string; dates: string; summary: string; points?: string[] }[];
+}
+
+export interface ArticlesContent {
+  heading: string;
+  allLabel: string;
+  indexDescription: string;
 }
 
 export interface AboutSectionContent {
   heading: string;
   summary: string;
+  skillsHeading: string;
+  skills: { label: string; items: string }[];
   educationHeading: string;
   education: string;
   languagesHeading: string;
   languages: string;
 }
 
+export type EnquiryId = 'job' | 'freelance' | 'consulting';
+
 export interface ContactSectionContent {
   heading: string;
-  cvNote?: string;
-  downloadCvLabel: string;
-  emailLabel: string;
+  choose: string;
+  enquiries: {
+    id: EnquiryId;
+    label: string;
+    prompt: string;
+    action: string;
+    subject: string;
+    body: string;
+  }[];
+  directLabel: string;
+  copyLabel: string;
+  copiedLabel: string;
+  copyFailedLabel: string;
   phoneLabel: string;
-  githubLabel: string;
-  linkedinLabel: string;
-  locationLabel: string;
+  downloadCvLabel: string;
+  cvNote?: string;
 }
 
 export interface SiteContent {
   locale: Locale;
   dir: Direction;
   path: string;
-  htmlLangAlt: string;
+  htmlLangAlt: Locale;
   altPath: string;
   meta: MetaContent;
   identity: IdentityContent;
@@ -110,7 +151,8 @@ export interface SiteContent {
   nav: NavContent;
   hero: HeroContent;
   work: WorkSectionContent;
-  skills: SkillsSectionContent;
+  experience: ExperienceContent;
+  articles: ArticlesContent;
   about: AboutSectionContent;
   contactSection: ContactSectionContent;
 }

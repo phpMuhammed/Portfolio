@@ -1,0 +1,11 @@
+---
+import ArticlePage from '../../../components/ArticlePage.astro';
+import { ar } from '../../../content/ar';
+import { articleRoutes, type ArticleRoute } from '../../../lib/collection';
+
+export const getStaticPaths = () => articleRoutes('ar');
+
+const props = Astro.props as ArticleRoute;
+---
+
+<ArticlePage content={ar} {...props} />

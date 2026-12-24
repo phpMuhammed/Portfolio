@@ -2,59 +2,72 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import NetworkBackground from '../components/NetworkBackground.astro';
-import { DESIGN_VERSION } from '../config/design';
+import { getPublished } from '../lib/collection';
 import type { SiteContent } from '../content/types';
 
 interface Props {
   content: SiteContent;
+  /** Set on every page other than the home page. */
+  page?: {
+    title: string;
+    description: string;
+    path: string;
+    /** The same page in the other language, when it exists. */
+    altPath?: string;
+    type?: 'website' | 'article';
+  };
 }
 
-const { content } = Astro.props;
-const { meta, identity, contact, locale, dir, path, altPath } = content;
+const { content, page } = Astro.props;
+const { identity, contact, locale, dir } = content;
 
-const siteUrl = Astro.site ?? new URL('https://mhmd-musabeh.vercel.app');
-const canonicalUrl = new URL(path, siteUrl).toString();
-const alternateUrl = new URL(altPath, siteUrl).toString();
-const ogImage = new URL(locale === 'ar' ? '/og-ar.png' : '/og-en.png', siteUrl).toString();
+const title = page ? `${page.title} | ${identity.name}` : content.meta.title;
+const description = page?.description ?? content.meta.description;
+const altPath = page ? page.altPath : content.altPath;
+
+const absolute = (path: string) => new URL(path, Astro.site).toString();
+const canonicalUrl = absolute(page?.path ?? content.path);
+const alternateUrl = altPath && absolute(altPath);
+const ogImage = absolute(locale === 'ar' ? '/og-ar.png' : '/og-en.png');
+const hasArticles = (await getPublished(locale)).length > 0;
 
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: identity.name,
-  jobTitle: identity.title,
+  jobTitle: 'Senior Full Stack Developer',
   email: `mailto:${contact.email}`,
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: identity.location,
-  },
+  address: { '@type': 'PostalAddress', addressLocality: identity.location },
   sameAs: [contact.github, contact.linkedin],
-  alumniOf: {
-    '@type': 'CollegeOrUniversity',
-    name: 'Islamic University of Gaza',
-  },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Islamic University of Gaza' },
 };
 ---
 
 <!doctype html>
-<html lang={locale} dir={dir} data-design={DESIGN_VERSION} class="scroll-smooth">
+<html lang={locale} dir={dir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
 
-    <title>{meta.title}</title>
-    <meta name="description" content={meta.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
 
-    <link rel="alternate" hreflang="en" href={locale === 'en' ? canonicalUrl : alternateUrl} />
-    <link rel="alternate" hreflang="ar" href={locale === 'ar' ? canonicalUrl : alternateUrl} />
-    <link rel="alternate" hreflang="x-default" href={locale === 'en' ? canonicalUrl : alternateUrl} />
+    {
+      alternateUrl && (
+        <>
+          <link rel="alternate" hreflang="en" href={locale === 'en' ? canonicalUrl : alternateUrl} />
+          <link rel="alternate" hreflang="ar" href={locale === 'ar' ? canonicalUrl : alternateUrl} />
+          <link rel="alternate" hreflang="x-default" href={locale === 'en' ? canonicalUrl : alternateUrl} />
+        </>
+      )
+    }
 
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" content={meta.title} />
-    <meta property="og:description" content={meta.description} />
+    <meta property="og:type" content={page ? (page.type ?? 'website') : 'profile'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
@@ -62,63 +75,34 @@ const personSchema = {
     <meta property="og:locale" content={locale === 'ar' ? 'ar_SA' : 'en_US'} />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={meta.title} />
-    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
     {
-      locale === 'en' && (
+      !page && locale === 'en' && (
         <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
       )
     }
 
     <script is:inline>
       (function () {
-        var stored = localStorage.getItem('theme');
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var isDark = stored ? stored === 'dark' : prefersDark;
-        document.documentElement.classList.toggle('dark', isDark);
+        var root = document.documentElement;
+        root.classList.add('js');
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.classList.toggle('dark', dark);
       })();
     </script>
-
-    <noscript>
-      <style>
-        .motion-safe-fade,
-        .reveal {
-          opacity: 1 !important;
-          transform: none !important;
-        }
-      </style>
-    </noscript>
   </head>
-  <body class="font-sans antialiased">
-    <NetworkBackground />
-    <Header content={content} />
-    <main id="content">
+  <body>
+    <Header content={content} altPath={altPath ?? content.altPath} hasArticles={hasArticles} />
+    <main id="content" tabindex="-1">
       <slot />
     </main>
     <Footer content={content} />
-
-    <script>
-      const fadeEls = document.querySelectorAll<HTMLElement>('.motion-safe-fade, .reveal');
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (prefersReducedMotion) {
-        fadeEls.forEach((el) => el.classList.add('is-visible'));
-      } else {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.15 }
-        );
-        fadeEls.forEach((el) => observer.observe(el));
-      }
-    </script>
   </body>
 </html>

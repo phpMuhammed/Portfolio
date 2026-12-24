@@ -1,0 +1,65 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../content/types';
+import { articlePath, splitId } from '../lib/articles';
+import { formatDate } from '../lib/date';
+
+interface Props {
+  articles: CollectionEntry<'articles'>[];
+  locale: Locale;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { articles, locale, headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<ul class="articles">
+  {
+    articles.map(({ id, data }) => (
+      <li>
+        <time class="soft" datetime={data.date.toISOString().slice(0, 10)}>
+          {formatDate(data.date, locale)}
+        </time>
+        <div>
+          <Heading class="title">
+            <a href={articlePath(locale, splitId(id).slug)}>{data.title}</a>
+          </Heading>
+          <p class="soft">{data.description}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .articles {
+    margin-block: 2rem;
+  }
+
+  li {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .title {
+    font-size: 1.375rem;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  p {
+    max-width: 60ch;
+    margin-top: 0.4rem;
+  }
+
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+</style>

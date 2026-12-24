@@ -1,95 +1,226 @@
 ---
-import Icon from './Icon.astro';
+import { CV_PATH } from '../content/shared';
+import { buildMailto } from '../lib/enquiry';
 import type { SiteContent } from '../content/types';
 
 interface Props {
   content: SiteContent;
 }
 
-const { content } = Astro.props;
-const { contactSection, contact, identity } = content;
-
-const CV_PATH = '/cv/Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
-const CV_FILENAME = 'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
+const { contactSection: section, contact, work } = Astro.props.content;
 ---
 
-<section id="contact" class="reveal mx-auto max-w-[960px] px-5 py-16 md:py-24">
-  <h2 class="text-2xl font-bold tracking-tight md:text-3xl">{contactSection.heading}</h2>
+<section id="contact">
+  <div class="wrap section">
+    <h2>{section.heading}</h2>
 
-  <dl class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-    <div>
-      <dt class="text-ink-soft dark:text-ink-dark-soft flex items-center gap-2 text-sm font-semibold uppercase tracking-wide">
-        <Icon name="mail" class="h-4 w-4" />
-        {contactSection.emailLabel}
-      </dt>
-      <dd class="mt-2">
-        <a href={`mailto:${contact.email}`} class="hover:text-accent dark:hover:text-accent-dark font-mono transition-colors">
-          {contact.email}
-        </a>
-      </dd>
-    </div>
-    <div>
-      <dt class="text-ink-soft dark:text-ink-dark-soft flex items-center gap-2 text-sm font-semibold uppercase tracking-wide">
-        <Icon name="phone" class="h-4 w-4" />
-        {contactSection.phoneLabel}
-      </dt>
-      <dd class="mt-2">
-        <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} dir="ltr" class="hover:text-accent dark:hover:text-accent-dark font-mono transition-colors">
-          {contact.phone}
-        </a>
-      </dd>
-    </div>
-    <div>
-      <dt class="text-ink-soft dark:text-ink-dark-soft flex items-center gap-2 text-sm font-semibold uppercase tracking-wide">
-        <Icon name="github" class="h-4 w-4" />
-        {contactSection.githubLabel}
-      </dt>
-      <dd class="mt-2">
-        <a
-          href={contact.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:text-accent dark:hover:text-accent-dark font-mono transition-colors"
-        >
-          {contact.github.replace('https://', '')}
-          <span class="sr-only"> — opens in new tab</span>
-        </a>
-      </dd>
-    </div>
-    <div>
-      <dt class="text-ink-soft dark:text-ink-dark-soft flex items-center gap-2 text-sm font-semibold uppercase tracking-wide">
-        <Icon name="linkedin" class="h-4 w-4" />
-        {contactSection.linkedinLabel}
-      </dt>
-      <dd class="mt-2">
-        <a
-          href={contact.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:text-accent dark:hover:text-accent-dark font-mono transition-colors"
-        >
-          {contact.linkedin.replace('https://www.linkedin.com/in/', 'in/').replace(/\/$/, '')}
-          <span class="sr-only"> — opens in new tab</span>
-        </a>
-      </dd>
-    </div>
-    <div>
-      <dt class="text-ink-soft dark:text-ink-dark-soft text-sm font-semibold uppercase tracking-wide">
-        {contactSection.locationLabel}
-      </dt>
-      <dd class="mt-2">{identity.location}</dd>
-    </div>
-  </dl>
+    <fieldset>
+      <legend class="sr-only">{section.choose}</legend>
+      {
+        section.enquiries.map(({ id, label }, i) => (
+          <label class="display">
+            <input type="radio" name="enquiry" id={`enquiry-${id}`} value={id} checked={i === 0} />
+            <span>{label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
 
-  <div class="mt-10">
-    <a
-      href={CV_PATH}
-      download={CV_FILENAME}
-      class="bg-ink text-paper dark:bg-ink-dark dark:text-paper-dark hover:bg-accent dark:hover:bg-accent-dark inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      <Icon name="download" class="h-4 w-4" />
-      {contactSection.downloadCvLabel}
-    </a>
-    {contactSection.cvNote && <p class="text-ink-soft dark:text-ink-dark-soft mt-3 text-sm">{contactSection.cvNote}</p>}
+    <div class="panels" aria-live="polite">
+      {
+        section.enquiries.map(({ id, prompt, action, subject, body }) => (
+          <div class="panel" data-panel={id}>
+            <p>{prompt}</p>
+            <a class="button" href={buildMailto(contact.email, subject, body)}>
+              {action}
+            </a>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="direct">
+      <div>
+        <p>{section.directLabel}</p>
+        <p class="address">
+          <a id="email-address" class="link" dir="ltr" href={`mailto:${contact.email}`}>{contact.email}</a>
+          <button
+            id="copy-email"
+            class="needs-js link"
+            type="button"
+            data-email={contact.email}
+            data-copied={section.copiedLabel}
+            data-failed={section.copyFailedLabel}
+          >
+            {section.copyLabel}
+          </button>
+        </p>
+        <p id="copy-status" aria-live="polite"></p>
+      </div>
+      <ul>
+        <li>
+          {section.phoneLabel}{' '}
+          <a class="link" dir="ltr" href={`tel:${contact.phone.replace(/\s+/g, '')}`}>{contact.phone}</a>
+        </li>
+        <li>
+          <a class="link" href={contact.linkedin} target="_blank" rel="noopener noreferrer"
+            >LinkedIn<span class="sr-only"> ({work.opensInNewTab})</span></a
+          >
+        </li>
+        <li>
+          <a class="link" href={contact.github} target="_blank" rel="noopener noreferrer"
+            >GitHub<span class="sr-only"> ({work.opensInNewTab})</span></a
+          >
+        </li>
+        <li>
+          <a class="link" href={CV_PATH} download>{section.downloadCvLabel}</a>
+          {section.cvNote && <span class="note">{section.cvNote}</span>}
+        </li>
+      </ul>
+    </div>
   </div>
 </section>
+
+<style>
+  /* The page closes in reverse: ink ground, paper text. */
+  #contact {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  fieldset {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    margin-block: 1.75rem 2.5rem;
+  }
+
+  label {
+    position: relative;
+    font-size: clamp(1.75rem, 5.5vw, 4rem);
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  label span {
+    display: block;
+    padding: 0.08em 0.2em;
+    margin-inline-start: -0.2em;
+  }
+
+  label:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  input:checked + span {
+    margin-inline-start: 0;
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--paper);
+    outline-offset: 4px;
+  }
+
+  .panel {
+    display: none;
+    gap: 1.5rem;
+    justify-items: start;
+    max-width: 38rem;
+    font-size: 1.1875rem;
+  }
+
+  /* Plain CSS, so choosing a reason works without scripting. */
+  #contact:has(#enquiry-job:checked) [data-panel='job'],
+  #contact:has(#enquiry-freelance:checked) [data-panel='freelance'],
+  #contact:has(#enquiry-consulting:checked) [data-panel='consulting'] {
+    display: grid;
+  }
+
+  .button {
+    border-color: var(--paper);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .button:hover {
+    background: transparent;
+    color: var(--paper);
+  }
+
+  .direct {
+    display: grid;
+    gap: 2rem 4rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid currentColor;
+  }
+
+  .address {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.25rem;
+  }
+
+  #copy-email {
+    cursor: pointer;
+  }
+
+  #copy-status {
+    min-height: 1.8em;
+  }
+
+  ul {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+
+  .note {
+    margin-inline-start: 0.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .direct {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+
+<script>
+  const job = document.getElementById('enquiry-job') as HTMLInputElement;
+  document.querySelectorAll('[data-enquiry="job"]').forEach((link) =>
+    link.addEventListener('click', () => {
+      job.checked = true;
+    })
+  );
+
+  const copy = document.getElementById('copy-email') as HTMLButtonElement;
+  const address = document.getElementById('email-address')!;
+  const status = document.getElementById('copy-status')!;
+
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.email ?? '');
+      status.textContent = copy.dataset.copied ?? '';
+    } catch {
+      getSelection()?.selectAllChildren(address);
+      status.textContent = copy.dataset.failed ?? '';
+    }
+  });
+</script>

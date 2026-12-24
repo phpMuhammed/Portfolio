@@ -1,0 +1,243 @@
+---
+import Logo from '../Logo.astro';
+import ProjectDetails from '../ProjectDetails.astro';
+import { MAX_MARKS } from '../../lib/scenes';
+import type { SiteContent } from '../../content/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { work } = Astro.props.content;
+const project = work.captab;
+const { scene } = project;
+
+const START = 3;
+const sides = [
+  { id: 'pharmacy', name: scene.pharmacy },
+  { id: 'server', name: scene.server },
+] as const;
+---
+
+<article id="captab" class="field field-captab">
+  <div class="wrap section">
+    <div class="project-title">
+        <Logo file="captab.svg" />
+        <h2 class="project-name">{project.name}</h2>
+      </div>
+    <p class="project-problem">{project.problem}</p>
+
+    <div
+      class="scene"
+      id="captab-scene"
+      data-start={START}
+      data-online={scene.status.online}
+      data-offline={scene.status.offline}
+      data-reconnected={scene.status.reconnected}
+      data-sold-online={scene.status.soldOnline}
+      data-sold-offline={scene.status.soldOffline}
+      data-cut={scene.cutLabel}
+      data-reconnect={scene.reconnectLabel}
+      data-connected={scene.connected}
+      data-disconnected={scene.disconnected}
+    >
+      <div class="sides">
+        {
+          sides.map(({ id, name }) => (
+            <div class={`side ${id}`} data-side={id}>
+              <h3>{name}</h3>
+              <p class="count">
+                <strong>{START}</strong> <span>{scene.salesLabel}</span>
+              </p>
+              <div class="marks" aria-hidden="true">
+                {Array.from({ length: MAX_MARKS }, (_, i) => <i class:list={{ on: i < START }} />)}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="controls">
+        <div class="buttons needs-js">
+          <button class="button" type="button" data-sell>{scene.sellLabel}</button>
+          <button class="button quiet" type="button" data-link>{scene.cutLabel}</button>
+        </div>
+        <div class="state">
+          <p class="connection">{scene.connected}</p>
+          <p class="status" aria-live="polite">
+            <span class="message">{scene.status.online} <span class="needs-js">{scene.hint}</span></span>
+            <span class="sr-only totals"></span>
+          </p>
+          <p class="scene-label">{work.simulationLabel}</p>
+        </div>
+      </div>
+    </div>
+
+    <ProjectDetails project={project} opensInNewTab={work.opensInNewTab} />
+  </div>
+</article>
+
+<style>
+  .project-problem {
+    margin-top: 1.5rem;
+  }
+
+  .scene {
+    margin-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .side {
+    padding: clamp(1rem, 3vw, 2.5rem);
+    transition: clip-path 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    clip-path: inset(0);
+  }
+
+  .pharmacy {
+    --side: var(--paper);
+    --side-on: var(--ink);
+  }
+
+  .server {
+    --side: var(--ink);
+    --side-on: var(--paper);
+  }
+
+  .side {
+    background: var(--side);
+    color: var(--side-on);
+  }
+
+  /* Cutting the connection physically opens a gap between the two sides. */
+  .offline .pharmacy {
+    clip-path: inset(0 0.75rem 0 0);
+  }
+
+  .offline .server {
+    clip-path: inset(0 0 0 0.75rem);
+  }
+
+  [dir='rtl'] .offline .pharmacy {
+    clip-path: inset(0 0 0 0.75rem);
+  }
+
+  [dir='rtl'] .offline .server {
+    clip-path: inset(0 0.75rem 0 0);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  .count strong {
+    display: block;
+    margin-block: 0.75rem 0.25rem;
+    font-family: var(--display);
+    font-size: clamp(3.5rem, 11vw, 7rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .marks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14px, 1fr));
+    gap: 5px;
+    max-width: 24rem;
+    min-height: 5rem;
+    margin-top: 1.25rem;
+    align-content: start;
+  }
+
+  .marks i {
+    height: 1.25rem;
+    border-radius: 2px;
+    background: var(--side-on);
+    transform: scaleY(0);
+    transition: transform 0.2s ease-out;
+  }
+
+  .marks i.on {
+    transform: none;
+  }
+
+  .controls {
+    display: grid;
+    gap: 1.5rem 3rem;
+    margin-top: 1.5rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  .connection {
+    font-weight: 600;
+  }
+
+  .status {
+    min-height: 3.4em;
+    max-width: 46ch;
+    font-family: var(--display);
+    font-size: 1.25rem;
+  }
+
+  @media (min-width: 60rem) {
+    .controls {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    #captab :global(.details) {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+</style>
+
+<script>
+  import { sell, toggleLink, visibleMarks, type Pharmacy } from '../../lib/scenes';
+
+  const scene = document.getElementById('captab-scene')!;
+  const status = scene.querySelector('.message')!;
+  // Read out with each change, so repeated sales are announced too.
+  const totals = scene.querySelector('.totals')!;
+  const connection = scene.querySelector('.connection')!;
+  const link = scene.querySelector<HTMLButtonElement>('[data-link]')!;
+  const text = scene.dataset;
+
+  const start = Number(text.start);
+  let state: Pharmacy = { online: true, pharmacy: start, server: start };
+
+  const name = (side: string) => scene.querySelector(`[data-side="${side}"] h3`)!.textContent;
+
+  const render = (message = '') => {
+    for (const side of ['pharmacy', 'server'] as const) {
+      const el = scene.querySelector(`[data-side="${side}"]`)!;
+      el.querySelector('strong')!.textContent = String(state[side]);
+      const marks = visibleMarks(state[side]);
+      el.querySelectorAll('.marks i').forEach((mark, i) => mark.classList.toggle('on', i < marks));
+    }
+    scene.classList.toggle('offline', !state.online);
+    link.textContent = (state.online ? text.cut : text.reconnect) ?? '';
+    connection.textContent = (state.online ? text.connected : text.disconnected) ?? '';
+    status.textContent = message;
+    totals.textContent = `${name('pharmacy')}: ${state.pharmacy}. ${name('server')}: ${state.server}.`;
+  };
+
+  scene.querySelector('[data-sell]')!.addEventListener('click', () => {
+    state = sell(state);
+    render(state.online ? text.soldOnline : text.soldOffline);
+  });
+
+  link.addEventListener('click', () => {
+    state = toggleLink(state);
+    render(state.online ? text.reconnected : text.offline);
+  });
+</script>

@@ -1,0 +1,67 @@
+---
+import Logo from './Logo.astro';
+import type { SiteContent } from '../content/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { experience } = Astro.props.content;
+---
+
+<section id="experience" class="wrap section">
+  <h2 class="section-title">{experience.heading}</h2>
+  <ol>
+    {
+      experience.entries.map((entry) => (
+        <li>
+          <p class="soft">{entry.dates}</p>
+          <div>
+            <div class="company">
+              <Logo file={entry.logo} />
+              <h3>{entry.company}</h3>
+            </div>
+            <p>{entry.role}</p>
+            <p class="soft summary">{entry.summary}</p>
+            {entry.points?.map((point) => <p class="soft summary">{point}</p>)}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  ol {
+    margin-top: 2rem;
+  }
+
+  li {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  h3 {
+    font-size: 1.375rem;
+  }
+
+  .company {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .summary {
+    max-width: 60ch;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: 16rem 1fr;
+    }
+  }
+</style>

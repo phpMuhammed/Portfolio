@@ -1,0 +1,194 @@
+---
+import Logo from '../Logo.astro';
+import ProjectDetails from '../ProjectDetails.astro';
+import type { SiteContent } from '../../content/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { work } = Astro.props.content;
+const project = work.darent;
+const { scene } = project;
+const { exchange } = scene;
+---
+
+<article id="darent" class="field field-darent">
+  <div class="wrap section layout">
+    <div class="about">
+      <div class="project-title">
+        <Logo file="darent.svg" />
+        <h2 class="project-name">{project.name}</h2>
+      </div>
+      <p class="project-problem">{project.problem}</p>
+      <ProjectDetails project={project} opensInNewTab={work.opensInNewTab} />
+    </div>
+
+    <div class="scene">
+      <div class="exchange" data-waiting={exchange.waiting} data-done={exchange.done} data-again={exchange.again}>
+        <h3>{exchange.title}</h3>
+        <div class="wire" aria-hidden="true">
+          <span class="node">{scene.self}</span>
+          <span class="track">
+            <span class="request">{exchange.request}</span>
+            <i></i>
+          </span>
+          <span class="node">{exchange.service}</span>
+        </div>
+        <div class="foot">
+          <p class="status" aria-live="polite">{exchange.idle}</p>
+          <button class="button needs-js" type="button">{exchange.action}</button>
+        </div>
+      </div>
+      <p class="scene-label">{work.simulationLabel}</p>
+    </div>
+  </div>
+</article>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 3rem 5rem;
+  }
+
+  .about {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  .about :global(.details) {
+    margin-top: 1rem;
+  }
+
+  .scene {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  .exchange {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+    padding: clamp(1.25rem, 4vw, 3rem);
+    background: var(--on);
+    color: var(--field);
+  }
+
+  h3 {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .wire {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .node {
+    font-weight: 600;
+  }
+
+  .track {
+    position: relative;
+    container-type: inline-size;
+    height: 1.25rem;
+    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  }
+
+  .request {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    font-size: 0.875rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .track i {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: currentColor;
+    transition: transform 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .there .track i {
+    transform: translateX(calc(var(--dir) * (100cqi - 1.25rem)));
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .status {
+    flex: 1 1 14rem;
+    min-height: 3.4em;
+  }
+
+  .exchange .button,
+  .exchange .button:hover {
+    border-color: var(--field);
+  }
+
+  .exchange .button {
+    background: var(--field);
+    color: var(--on);
+  }
+
+  .exchange .button:hover {
+    background: transparent;
+    color: var(--field);
+  }
+
+  .exchange .button[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: 1fr 1.1fr;
+    }
+
+    .scene {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+</style>
+
+<script>
+  const LEG = 750;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const exchange = document.querySelector<HTMLElement>('#darent .exchange')!;
+  const button = exchange.querySelector('button')!;
+  const status = exchange.querySelector('.status')!;
+  let busy = false;
+
+  button.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    // aria-disabled rather than disabled, so keyboard focus is not lost.
+    button.setAttribute('aria-disabled', 'true');
+    status.textContent = exchange.dataset.waiting ?? '';
+    exchange.classList.add('there');
+    await wait(LEG);
+    exchange.classList.remove('there');
+    await wait(LEG);
+    status.textContent = exchange.dataset.done ?? '';
+    button.textContent = exchange.dataset.again ?? '';
+    button.removeAttribute('aria-disabled');
+    busy = false;
+  });
+</script>
