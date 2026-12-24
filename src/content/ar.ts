@@ -8,13 +8,13 @@ export const ar: SiteContent = {
   htmlLangAlt: 'en',
   altPath: '/',
   meta: {
-    title: 'محمد مصبح، مطوّر Full Stack أول',
+    title: 'محمد مصبح، مهندس Full-Stack أول بمساعدة الذكاء الاصطناعي',
     description:
       'مهندس أنظمة خلفية بـ Laravel و PHP عمل على iStoria و CapTab و Darent. ست سنوات في بناء أنظمة تتحمّل الضغط وتعمل دون اتصال وتدير المدفوعات.',
   },
   identity: {
     name: 'محمد مصبح',
-    title: 'مطوّر Full Stack أول، Laravel و PHP',
+    title: 'مهندس Full-Stack أول، يطوّر بمساعدة الذكاء الاصطناعي',
     location: 'دير البلح، فلسطين',
     availability: 'متاح للعمل عن بُعد في الخليج ودوليًا',
   },
@@ -229,7 +229,7 @@ export const ar: SiteContent = {
     copyLabel: 'نسخ العنوان',
     copiedLabel: 'تم النسخ',
     copyFailedLabel: 'تعذّر النسخ. العنوان محدّد الآن، ويمكنك نسخه بنفسك.',
-    phoneLabel: 'الهاتف',
+    whatsappLabel: 'واتساب',
     downloadCvLabel: 'تحميل السيرة الذاتية (PDF)',
     cvNote: 'السيرة الذاتية بالإنجليزية',
   },

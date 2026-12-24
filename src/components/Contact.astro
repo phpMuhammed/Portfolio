@@ -59,8 +59,10 @@ const { contactSection: section, contact, work } = Astro.props.content;
       </div>
       <ul>
         <li>
-          {section.phoneLabel}{' '}
-          <a class="link" dir="ltr" href={`tel:${contact.phone.replace(/\s+/g, '')}`}>{contact.phone}</a>
+          {section.whatsappLabel}{' '}
+          <a class="link" href={`https://wa.me/${contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
+            ><bdi dir="ltr">{contact.phone}</bdi><span class="sr-only"> ({work.opensInNewTab})</span></a
+          >
         </li>
         <li>
           <a class="link" href={contact.linkedin} target="_blank" rel="noopener noreferrer"

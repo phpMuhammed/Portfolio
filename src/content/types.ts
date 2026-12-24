@@ -134,7 +134,7 @@ export interface ContactSectionContent {
   copyLabel: string;
   copiedLabel: string;
   copyFailedLabel: string;
-  phoneLabel: string;
+  whatsappLabel: string;
   downloadCvLabel: string;
   cvNote?: string;
 }

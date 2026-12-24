@@ -35,7 +35,7 @@ const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: identity.name,
-  jobTitle: 'Senior Full Stack Developer',
+  jobTitle: identity.title,
   email: `mailto:${contact.email}`,
   address: { '@type': 'PostalAddress', addressLocality: identity.location },
   sameAs: [contact.github, contact.linkedin],
@@ -49,7 +49,8 @@ const personSchema = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <title>{title}</title>
     <meta name="description" content={description} />

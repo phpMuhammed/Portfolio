@@ -1,0 +1,22 @@
+---
+interface Props {
+  class?: string;
+}
+---
+
+{/* The letter meem, in the three project colours. Same drawing as public/favicon.svg. */}
+<svg class={Astro.props.class} viewBox="1 6 92 92" fill="none" stroke-width="19" aria-hidden="true">
+  <path class="loop" d="M43 45.5V37a18.5 18.5 0 1 1 18.5 18.5"></path>
+  <path stroke="#8cc414" d="M58.5 55.5H40A17 17 0 0 0 23 72.5"></path>
+  <path stroke="#f5c33e" d="M23 75.5V97"></path>
+</svg>
+
+<style>
+  .loop {
+    stroke: #005fd6;
+  }
+
+  :global(.dark) .loop {
+    stroke: #3b8cff;
+  }
+</style>

@@ -8,13 +8,13 @@ export const en: SiteContent = {
   htmlLangAlt: 'ar',
   altPath: '/ar',
   meta: {
-    title: 'Mohammed Musabeh, Senior Full Stack Developer',
+    title: 'Mohammed Musabeh, Senior AI-Assisted Full-Stack Engineer',
     description:
       'Laravel and PHP backend engineer behind iStoria, CapTab and Darent. Six years of building systems that carry the load, keep working offline and handle payments.',
   },
   identity: {
     name: 'Mohammed Musabeh',
-    title: 'Senior Full Stack Developer, Laravel and PHP',
+    title: 'Senior AI-Assisted Full-Stack Engineer',
     location: 'Deir al-Balah, Palestine',
     availability: 'Open to remote roles in the GCC and internationally',
   },
@@ -229,7 +229,7 @@ export const en: SiteContent = {
     copyLabel: 'Copy address',
     copiedLabel: 'Copied',
     copyFailedLabel: 'Could not copy. The address is selected, so you can copy it yourself.',
-    phoneLabel: 'Phone',
+    whatsappLabel: 'WhatsApp',
     downloadCvLabel: 'Download CV (PDF)',
   },
 };

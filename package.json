@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "generate-og": "node scripts/generate-og.mjs",
-    "test": "node --experimental-strip-types --test tests/*.test.ts"
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "generate-icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Mark from './Mark.astro';
 import type { SiteContent } from '../content/types';
 
 interface Props {
@@ -23,7 +24,10 @@ const items = [
 
 <header>
   <div class="wrap bar">
-    <a href={content.path} class="name">{identity.name}</a>
+    <a href={content.path} class="name">
+      <Mark class="mark" />
+      <span>{identity.name}</span>
+    </a>
 
     <nav id="site-nav" aria-label={nav.menuLabel}>
       {items.map((item) => <a href={`${content.path}#${item.id}`}>{item.label}</a>)}
@@ -91,9 +95,18 @@ const items = [
   }
 
   .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
     margin-inline-end: auto;
     font-family: var(--display);
     font-weight: 600;
+  }
+
+  .name :global(.mark) {
+    width: 2rem;
+    height: 2rem;
   }
 
   nav {
@@ -144,6 +157,18 @@ const items = [
 
   #menu-toggle {
     display: none;
+  }
+
+  /* On phones the mark stands alone; the name is the first line of the page. */
+  @media (max-width: 29.99rem) {
+    .name span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   @media (max-width: 47.99rem) {
