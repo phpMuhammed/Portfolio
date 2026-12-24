@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /preview/
 
 Sitemap: https://mhmd-musabeh.vercel.app/sitemap-index.xml
