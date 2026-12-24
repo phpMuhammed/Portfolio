@@ -10,7 +10,7 @@ export const CONTACT = {
 export const LINKS = {
   istoria: 'https://istoria.app',
   istoriaLinkedin: 'https://www.linkedin.com/company/istoria-app',
-  captab: 'https://new.captabapp.com',
+  captab: 'https://captabapp.com',
   darentEn: 'https://darent.com/en',
   darentLinkedin: 'https://www.linkedin.com/company/darent',
 };

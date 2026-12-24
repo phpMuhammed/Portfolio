@@ -94,7 +94,7 @@ export const ar: SiteContent = {
       role: 'مطوّر أنظمة خلفية',
       dates: '2023 – الآن',
       tech: 'Laravel، FilamentPHP، Sanctum، PostgreSQL، Redis، Pest',
-      links: [{ label: 'new.captabapp.com', href: LINKS.captab }],
+      links: [{ label: 'captabapp.com', href: LINKS.captab }],
       scene: {
         pharmacy: 'الصيدلية',
         server: 'الخادم',

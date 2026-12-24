@@ -94,7 +94,7 @@ export const en: SiteContent = {
       role: 'Backend Developer',
       dates: '2023 – present',
       tech: 'Laravel, FilamentPHP, Sanctum, PostgreSQL, Redis, Pest',
-      links: [{ label: 'new.captabapp.com', href: LINKS.captab }],
+      links: [{ label: 'captabapp.com', href: LINKS.captab }],
       scene: {
         pharmacy: 'Pharmacy',
         server: 'Server',
