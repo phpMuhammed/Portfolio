@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getPublished } from '../lib/collection';
+import { jsonLd } from '../lib/seo';
 import type { SiteContent } from '../content/types';
 
 interface Props {
@@ -15,20 +16,26 @@ interface Props {
     /** The same page in the other language, when it exists. */
     altPath?: string;
     type?: 'website' | 'article';
+    /** Share image, when the page has its own. */
+    image?: string;
+    published?: Date;
+    updated?: Date;
+    schema?: object;
   };
 }
 
 const { content, page } = Astro.props;
 const { identity, contact, locale, dir } = content;
 
-const title = page ? `${page.title} | ${identity.name}` : content.meta.title;
+// An article's title stands alone: with the name added, search results would cut it.
+const title = page?.type === 'article' ? page.title : page ? `${page.title} | ${identity.name}` : content.meta.title;
 const description = page?.description ?? content.meta.description;
 const altPath = page ? page.altPath : content.altPath;
 
 const absolute = (path: string) => new URL(path, Astro.site).toString();
 const canonicalUrl = absolute(page?.path ?? content.path);
 const alternateUrl = altPath && absolute(altPath);
-const ogImage = absolute(locale === 'ar' ? '/og-ar.png' : '/og-en.png');
+const ogImage = absolute(page?.image ?? (locale === 'ar' ? '/og-ar.png' : '/og-en.png'));
 const hasArticles = (await getPublished(locale)).length > 0;
 
 const personSchema = {
@@ -41,6 +48,7 @@ const personSchema = {
   sameAs: [contact.github, contact.linkedin],
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Islamic University of Gaza' },
 };
+const schema = page ? page.schema : locale === 'en' ? personSchema : undefined;
 ---
 
 <!doctype html>
@@ -80,11 +88,11 @@ const personSchema = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    {
-      !page && locale === 'en' && (
-        <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
-      )
-    }
+    {page?.published && <meta property="article:published_time" content={page.published.toISOString()} />}
+    {page?.updated && <meta property="article:modified_time" content={page.updated.toISOString()} />}
+    <meta name="author" content={identity.name} />
+
+    {schema && <script type="application/ld+json" is:inline set:html={jsonLd(schema)} />}
 
     <script is:inline>
       (function () {

@@ -33,27 +33,34 @@ if (!api) {
   );
 
   const images = new Set();
+  const lastmod = {};
   for (const article of site.articles) {
     if (!/^(en|ar)$/.test(article.locale) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(article.slug)) {
       throw new Error(`Unexpected article address: ${article.locale}/${article.slug}`);
     }
     // Images are copied into the site, so articles do not depend on the panel's server.
-    const body = article.body.replaceAll(/https?:\/\/[^\s)"'<>]+\/storage\/articles\/([\w.-]+)/g, (url, name) => {
-      if (!url.startsWith(`${api}/storage/articles/`)) return url;
+    // Markdown images get a relative path, which lets Astro resize them.
+    const body = article.body.replaceAll(/(!\[[^\]]*\]\()?https?:\/\/[^\s)"'<>]+\/storage\/articles\/([\w.-]+)/g, (match, image = '', name) => {
+      if (!match.startsWith(`${image}${api}/storage/articles/`)) return match;
       images.add(name);
-      return `/media/${name}`;
+      return image ? `${image}../../media/${name}` : `/media/${name}`;
     });
-    const { title, description, date } = article;
+    const { title, description, date, updated = date } = article;
     // JSON is valid YAML, which keeps quotes and colons in titles safe.
-    const front = Object.entries({ title, description, date }).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+    const front = Object.entries({ title, description, date, updated }).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+    lastmod[`${article.locale === 'ar' ? '/ar' : ''}/articles/${article.slug}/`] = updated;
     const folder = path.join(generated, 'articles', article.locale);
     await mkdir(folder, { recursive: true });
     await writeFile(path.join(folder, `${article.slug}.md`), `---\n${front.join('\n')}\n---\n\n${body}\n`);
   }
 
-  if (images.size > 0) await mkdir(media, { recursive: true });
+  await writeFile(path.join(generated, 'lastmod.json'), JSON.stringify(lastmod));
+
+  const folders = [path.join(generated, 'media'), media];
+  if (images.size > 0) for (const folder of folders) await mkdir(folder, { recursive: true });
   for (const name of images) {
-    await writeFile(path.join(media, name), Buffer.from(await (await get(`${api}/storage/articles/${name}`)).arrayBuffer()));
+    const file = Buffer.from(await (await get(`${api}/storage/articles/${name}`)).arrayBuffer());
+    for (const folder of folders) await writeFile(path.join(folder, name), file);
   }
 
   if (site.cv) {

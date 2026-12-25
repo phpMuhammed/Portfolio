@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { lanes, sell, toggleLink, visibleMarks, MAX_MARKS } from '../src/lib/scenes.ts';
 import { buildMailto } from '../src/lib/enquiry.ts';
 import { splitId, articlePath, publishedIn } from '../src/lib/articles.ts';
+import { articleSchema, jsonLd } from '../src/lib/seo.ts';
 
 test('under load the cache absorbs far more than the database does', () => {
   const low = lanes('low');
@@ -52,4 +53,25 @@ test('only published articles in the page language, newest first', () => {
   const all = [post('en/old', '2026-01-01'), post('ar/a', '2026-05-01'), post('en/new', '2026-06-01'), post('en/wip', '2026-07-01', true)];
   assert.deepEqual(publishedIn(all, 'en').map((p) => p.id), ['en/new', 'en/old']);
   assert.deepEqual(publishedIn(all.slice(0, 1), 'ar'), []);
+});
+
+test('article data for search engines has full addresses, dates and author', () => {
+  const day = new Date('2026-12-26');
+  const [post, crumbs] = articleSchema({
+    site: new URL('https://example.com'), locale: 'en', title: 'T', description: 'D', path: '/articles/t/', image: '/og/t.png',
+    published: day, updated: new Date('2027-01-02'),
+    author: { name: 'M', jobTitle: 'Engineer', path: '/', sameAs: [] }, index: { name: 'Articles', path: '/articles/' },
+  })['@graph'] as any[];
+  assert.deepEqual(post.image, ['https://example.com/og/t.png']);
+  assert.equal(post.mainEntityOfPage, 'https://example.com/articles/t/');
+  assert.equal(post.datePublished.slice(0, 10), '2026-12-26');
+  assert.equal(post.dateModified.slice(0, 10), '2027-01-02');
+  assert.equal(post.author.url, 'https://example.com/');
+  assert.deepEqual(crumbs.itemListElement.map((c: any) => c.position), [1, 2, 3]);
+});
+
+test('text in search data cannot close its script tag', () => {
+  const out = jsonLd({ a: '</script><b>' });
+  assert.ok(!out.includes('<'));
+  assert.deepEqual(JSON.parse(out), { a: '</script><b>' });
 });

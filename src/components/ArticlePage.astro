@@ -5,6 +5,7 @@ import Layout from '../layouts/Layout.astro';
 import ArticleList from './ArticleList.astro';
 import { articlePath, splitId } from '../lib/articles';
 import { formatDate } from '../lib/date';
+import { articleSchema } from '../lib/seo';
 import type { ArticleRoute } from '../lib/collection';
 import type { SiteContent } from '../content/types';
 
@@ -13,16 +14,43 @@ interface Props extends ArticleRoute {
 }
 
 const { content, article, articles, altPath } = Astro.props;
-const { locale } = content;
+const { locale, identity, contact } = content;
+const home = content.path;
+const words = {
+  en: { by: 'By', updated: 'Updated', closing: 'Working on something like this?', contact: 'Write to me' },
+  ar: { by: 'بقلم', updated: 'حُدّث في', closing: 'هل تعمل على مشروع مشابه؟', contact: 'راسلني' },
+}[locale];
+const iso = (date: Date) => date.toISOString().slice(0, 10);
 const rendered = article && (await render(article));
+
+// The share image is drawn at build time. Arabic uses the site's own, because the drawing library cannot shape it.
+const slug = article && splitId(article.id).slug;
+const image = slug && locale === 'en' ? `/og/${slug}.png` : undefined;
+const updated = article && (article.data.updated ?? article.data.date);
+const isUpdated = article && updated && updated > article.data.date;
 
 const page = article
   ? {
       title: article.data.title,
       description: article.data.description,
-      path: articlePath(locale, splitId(article.id).slug),
+      path: articlePath(locale, slug),
       altPath,
       type: 'article' as const,
+      image,
+      published: article.data.date,
+      updated,
+      schema: articleSchema({
+        site: Astro.site!,
+        locale,
+        title: article.data.title,
+        description: article.data.description,
+        path: articlePath(locale, slug),
+        image: image ?? '/og-ar.png',
+        published: article.data.date,
+        updated: updated!,
+        author: { name: identity.name, jobTitle: identity.title, path: home, sameAs: [contact.github, contact.linkedin] },
+        index: { name: content.articles.heading, path: articlePath(locale) },
+      }),
     }
   : {
       title: content.articles.heading,
@@ -41,12 +69,27 @@ const page = article
             {content.articles.allLabel}
           </a>
           <h1>{article.data.title}</h1>
-          <time class="soft" datetime={article.data.date.toISOString().slice(0, 10)}>
-            {formatDate(article.data.date, locale)}
-          </time>
+          <p class="soft byline">
+            <span>
+              {words.by} <a class="link" href={home}>{identity.name}</a>
+            </span>
+            <time datetime={iso(article.data.date)}>{formatDate(article.data.date, locale)}</time>
+            {isUpdated && (
+              <span>
+                {words.updated} <time datetime={iso(updated)}>{formatDate(updated, locale)}</time>
+              </span>
+            )}
+          </p>
           <div class="prose">
             <rendered.Content />
           </div>
+          <aside>
+            <p class="display">{identity.name}</p>
+            <p class="soft">{identity.title}</p>
+            <p>
+              {words.closing} <a class="link" href={`${home}#contact`}>{words.contact}</a>
+            </p>
+          </aside>
         </article>
       ) : (
         <>
@@ -67,6 +110,26 @@ const page = article
   h1 {
     margin-block: 1.5rem 0.75rem;
     font-size: clamp(2rem, 5vw, 3.25rem);
+  }
+
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  aside {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  aside .display {
+    font-size: 1.25rem;
+  }
+
+  aside p:last-child {
+    margin-top: 0.75rem;
   }
 
   .prose {
@@ -111,8 +174,11 @@ const page = article
   }
 
   .prose :global(img) {
-    max-width: 100%;
+    max-width: min(100%, 36rem);
     height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--rule);
+    border-radius: 0.375rem;
   }
 
   /* Code reads left to right in both languages. */
@@ -135,8 +201,12 @@ const page = article
     overflow-x: auto;
   }
 
+  /* On a phone the table scrolls sideways instead of squeezing its text. */
   .prose :global(:is(th, td)) {
-    padding: 0.5rem 1rem;
+    min-width: 11rem;
+    padding: 0.5rem;
+    padding-inline: 0 1rem;
+    vertical-align: top;
     border-bottom: 1px solid var(--rule);
     text-align: start;
   }
