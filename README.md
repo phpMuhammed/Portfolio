@@ -59,7 +59,7 @@ The article text.
 The real CV should live at:
 
 ```
-public/cv/Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf
+public/cv/Mohammed_Musabeh_CV.pdf
 ```
 
 Just replace the file — the filename must stay the same since it's referenced (with the `download` attribute) from the hero and contact sections.

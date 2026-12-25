@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/cv/Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf", "destination": "/cv/Mohammed_Musabeh_CV.pdf", "permanent": true }
+  ]
+}

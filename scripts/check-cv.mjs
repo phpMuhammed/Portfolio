@@ -8,7 +8,7 @@ const cvPath = path.resolve(
   '..',
   'public',
   'cv',
-  'Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf'
+  'Mohammed_Musabeh_CV.pdf'
 );
 
 if (!existsSync(cvPath)) {

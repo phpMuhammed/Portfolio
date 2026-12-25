@@ -1,4 +1,4 @@
-export const CV_PATH = '/cv/Mohammed_Ayman_Musabeh_Senior_Full_Stack_Developer_CV.pdf';
+export const CV_PATH = '/cv/Mohammed_Musabeh_CV.pdf';
 
 export const CONTACT = {
   email: 'mhmd.musabeh@gmail.com',
