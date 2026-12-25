@@ -1,7 +1,9 @@
 import { CONTACT, LINKS } from './shared';
+import { withPanel } from '../lib/panel';
+import { generated } from './generated';
 import type { SiteContent } from './types';
 
-export const ar: SiteContent = {
+const base: SiteContent = {
   locale: 'ar',
   dir: 'rtl',
   path: '/ar',
@@ -225,6 +227,15 @@ export const ar: SiteContent = {
         body: 'مرحبًا محمد،\n\nالنظام:\nالمشكلة أو القرار:\nما جرّبناه:\n\n',
       },
     ],
+    form: {
+      name: 'اسمك',
+      email: 'بريدك الإلكتروني',
+      message: 'رسالتك',
+      send: 'إرسال',
+      sending: 'جارٍ الإرسال…',
+      sent: 'وصلت رسالتك، شكرًا لك. سأرد عليك بالبريد الإلكتروني.',
+      failed: 'لم تصل الرسالة، وما كتبته ما زال هنا. حاول مرة أخرى، أو راسلني بالبريد أو واتساب أدناه.',
+    },
     directLabel: 'أو راسلني مباشرة',
     copyLabel: 'نسخ العنوان',
     copiedLabel: 'تم النسخ',
@@ -234,3 +245,5 @@ export const ar: SiteContent = {
     cvNote: 'السيرة الذاتية بالإنجليزية',
   },
 };
+
+export const ar = withPanel(base, generated?.content.ar);

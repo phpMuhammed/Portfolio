@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "astro dev",
     "prebuild": "node scripts/check-cv.mjs",
-    "build": "astro build",
+    "pull": "node scripts/pull-content.mjs",
+    "local-publish": "node scripts/local-publish.mjs",
+    "build": "node scripts/pull-content.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "generate-og": "node scripts/generate-og.mjs",

@@ -34,25 +34,16 @@ Notes on the Arabic content:
 - Digits, technology names and URLs are kept in Latin script. Month names are Arabic.
 - Phone and email are marked `dir="ltr"` so they are not reordered inside Arabic text. Keep that when editing.
 
-## Publishing an article
+## Content from the admin panel
 
-Add a Markdown file to `src/articles/en/` or `src/articles/ar/`. The filename becomes the address:
-`src/articles/en/offline-sync.md` is published at `/articles/offline-sync/`.
+The panel (`D:\\Apps\\portfolio-admin`) edits the site text, projects, experience, skills, CV and articles.
+Set `PORTFOLIO_API` to its address and `npm run build` pulls the content first. If the panel is down or
+sends something incomplete, the build fails and the version already online stays.
 
-```md
----
-title: How we kept pharmacies selling offline
-description: One sentence shown in lists and search results.
-date: 2027-01-15
-draft: false
----
+Without `PORTFOLIO_API` the site uses the text in `en.ts` and `ar.ts`, with no articles and no message form.
+Labels and scene wording always come from those two files.
 
-The article text.
-```
-
-- The articles section, its navigation link and its index page appear once a language has a published article.
-- Use the same filename in both folders to link two translations through the language switch.
-- `draft: true` keeps an article out of the site.
+To try the Publish button locally, run `npm run local-publish` next to `npm run dev`.
 
 ## Swapping the CV PDF
 

@@ -1,7 +1,9 @@
 import { CONTACT, LINKS } from './shared';
+import { withPanel } from '../lib/panel';
+import { generated } from './generated';
 import type { SiteContent } from './types';
 
-export const en: SiteContent = {
+const base: SiteContent = {
   locale: 'en',
   dir: 'ltr',
   path: '/',
@@ -225,6 +227,15 @@ export const en: SiteContent = {
         body: 'Hi Mohammed,\n\nThe system:\nThe problem or decision:\nWhat we have tried:\n\n',
       },
     ],
+    form: {
+      name: 'Your name',
+      email: 'Your email',
+      message: 'Your message',
+      send: 'Send',
+      sending: 'Sending…',
+      sent: 'Received, thank you. I will reply by email.',
+      failed: 'It did not go through. Your message is still here: try again, or use the email or WhatsApp below.',
+    },
     directLabel: 'Or write to me directly',
     copyLabel: 'Copy address',
     copiedLabel: 'Copied',
@@ -233,3 +244,5 @@ export const en: SiteContent = {
     downloadCvLabel: 'Download CV (PDF)',
   },
 };
+
+export const en = withPanel(base, generated?.content.en);

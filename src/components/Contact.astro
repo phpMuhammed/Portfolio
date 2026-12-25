@@ -1,4 +1,5 @@
 ---
+import { generated } from '../content/generated';
 import { CV_PATH } from '../content/shared';
 import { buildMailto } from '../lib/enquiry';
 import type { SiteContent } from '../content/types';
@@ -7,7 +8,9 @@ interface Props {
   content: SiteContent;
 }
 
-const { contactSection: section, contact, work } = Astro.props.content;
+const { contactSection: section, contact, work, locale } = Astro.props.content;
+const { form } = section;
+const messagesUrl = generated?.messagesUrl;
 ---
 
 <section id="contact">
@@ -31,13 +34,46 @@ const { contactSection: section, contact, work } = Astro.props.content;
         section.enquiries.map(({ id, prompt, action, subject, body }) => (
           <div class="panel" data-panel={id}>
             <p>{prompt}</p>
-            <a class="button" href={buildMailto(contact.email, subject, body)}>
+            <a class:list={['button', { 'no-js': messagesUrl }]} href={buildMailto(contact.email, subject, body)}>
               {action}
             </a>
           </div>
         ))
       }
     </div>
+
+    {
+      messagesUrl && (
+        <form
+          id="message-form"
+          class="needs-js"
+          data-url={messagesUrl}
+          data-locale={locale}
+          data-sending={form.sending}
+          data-sent={form.sent}
+          data-failed={form.failed}
+        >
+          <p>
+            <label for="message-name">{form.name}</label>
+            <input id="message-name" name="name" autocomplete="name" maxlength="120" required />
+          </p>
+          <p>
+            <label for="message-email">{form.email}</label>
+            <input id="message-email" name="email" type="email" dir="ltr" autocomplete="email" maxlength="255" required />
+          </p>
+          <p class="full">
+            <label for="message-body">{form.message}</label>
+            <textarea id="message-body" name="body" rows="6" maxlength="5000" required />
+          </p>
+          <p class="trap" aria-hidden="true">
+            <label for="message-website">Website</label>
+            <input id="message-website" name="website" tabindex="-1" autocomplete="off" />
+          </p>
+          <button class="button" type="submit">{form.send}</button>
+          <p class="full result" role="status" />
+        </form>
+      )
+    }
 
     <div class="direct">
       <div>
@@ -101,26 +137,26 @@ const { contactSection: section, contact, work } = Astro.props.content;
     margin-block: 1.75rem 2.5rem;
   }
 
-  label {
+  fieldset label {
     position: relative;
     font-size: clamp(1.75rem, 5.5vw, 4rem);
     cursor: pointer;
   }
 
-  input {
+  fieldset input {
     position: absolute;
     inset: 0;
     opacity: 0;
     cursor: pointer;
   }
 
-  label span {
+  fieldset label span {
     display: block;
     padding: 0.08em 0.2em;
     margin-inline-start: -0.2em;
   }
 
-  label:hover span {
+  fieldset label:hover span {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
@@ -151,6 +187,57 @@ const { contactSection: section, contact, work } = Astro.props.content;
   #contact:has(#enquiry-freelance:checked) [data-panel='freelance'],
   #contact:has(#enquiry-consulting:checked) [data-panel='consulting'] {
     display: grid;
+  }
+
+  /* With the form on the page, the email button is only for visitors without scripting. */
+  :global(html.js) .no-js {
+    display: none;
+  }
+
+  form {
+    display: grid;
+    gap: 1.25rem 2rem;
+    max-width: 44rem;
+    margin-top: 1.5rem;
+  }
+
+  form label {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  form input,
+  form textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.8rem;
+    border: 2px solid var(--paper);
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--paper);
+    font: inherit;
+  }
+
+  form :is(input, textarea):focus-visible {
+    outline: 3px solid var(--paper);
+    outline-offset: 3px;
+  }
+
+  form button {
+    justify-self: start;
+    cursor: pointer;
+  }
+
+  .trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .result {
+    min-height: 1.8em;
   }
 
   .button {
@@ -198,6 +285,14 @@ const { contactSection: section, contact, work } = Astro.props.content;
   }
 
   @media (min-width: 48rem) {
+    form {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
     .direct {
       grid-template-columns: 1fr 1fr;
     }
@@ -211,6 +306,33 @@ const { contactSection: section, contact, work } = Astro.props.content;
       job.checked = true;
     })
   );
+
+  const form = document.getElementById('message-form') as HTMLFormElement | null;
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button')!;
+    if (button.getAttribute('aria-disabled') === 'true') return;
+
+    const result = form.querySelector('.result')!;
+    const text = form.dataset;
+    const kind = document.querySelector<HTMLInputElement>('input[name="enquiry"]:checked')!.value;
+    button.setAttribute('aria-disabled', 'true');
+    result.textContent = text.sending ?? '';
+    try {
+      const response = await fetch(text.url!, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), kind, locale: text.locale }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      form.reset();
+      result.textContent = text.sent ?? '';
+    } catch {
+      result.textContent = text.failed ?? '';
+    }
+    button.removeAttribute('aria-disabled');
+  });
 
   const copy = document.getElementById('copy-email') as HTMLButtonElement;
   const address = document.getElementById('email-address')!;

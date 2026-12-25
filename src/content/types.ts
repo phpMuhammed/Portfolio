@@ -130,6 +130,7 @@ export interface ContactSectionContent {
     subject: string;
     body: string;
   }[];
+  form: Record<'name' | 'email' | 'message' | 'send' | 'sending' | 'sent' | 'failed', string>;
   directLabel: string;
   copyLabel: string;
   copiedLabel: string;
