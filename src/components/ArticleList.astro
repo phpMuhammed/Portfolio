@@ -15,19 +15,24 @@ const { articles, locale, headingLevel: Heading = 'h3' } = Astro.props;
 
 <ul class="articles">
   {
-    articles.map(({ id, data }) => (
+    articles.map(({ id, data }) => {
+      const { locale: own, slug } = splitId(id);
+      const foreign = own !== locale ? { lang: own, dir: own === 'ar' ? 'rtl' : 'ltr' } as const : {};
+      return (
       <li>
         <time class="soft" datetime={data.date.toISOString().slice(0, 10)}>
           {formatDate(data.date, locale)}
+          {own !== locale && <span class="language">بالإنجليزية</span>}
         </time>
         <div>
           <Heading class="title">
-            <a href={articlePath(locale, splitId(id).slug)}>{data.title}</a>
+            <a href={articlePath(own, slug)} hreflang={own} {...foreign}>{data.title}</a>
           </Heading>
-          <p class="soft">{data.description}</p>
+          <p class="soft" {...foreign}>{data.description}</p>
         </div>
       </li>
-    ))
+      );
+    })
   }
 </ul>
 
@@ -41,6 +46,15 @@ const { articles, locale, headingLevel: Heading = 'h3' } = Astro.props;
     gap: 0.25rem 2rem;
     padding-block: 1.5rem;
     border-top: 1px solid var(--rule);
+  }
+
+  .language {
+    display: block;
+  }
+
+  /* English text inside the Arabic list keeps to the list's edge. */
+  :global([dir='rtl']) li p {
+    text-align: right;
   }
 
   .title {

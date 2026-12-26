@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getPublished } from '../lib/collection';
+import { getListed } from '../lib/collection';
 import { jsonLd } from '../lib/seo';
 import type { SiteContent } from '../content/types';
 
@@ -36,7 +36,7 @@ const absolute = (path: string) => new URL(path, Astro.site).toString();
 const canonicalUrl = absolute(page?.path ?? content.path);
 const alternateUrl = altPath && absolute(altPath);
 const ogImage = absolute(page?.image ?? (locale === 'ar' ? '/og-ar.png' : '/og-en.png'));
-const hasArticles = (await getPublished(locale)).length > 0;
+const hasArticles = (await getListed(locale)).length > 0;
 
 const personSchema = {
   '@context': 'https://schema.org',

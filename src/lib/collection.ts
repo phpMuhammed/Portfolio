@@ -1,8 +1,10 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Locale } from '../content/types';
-import { articlePath, publishedIn, splitId } from './articles';
+import { articlePath, listedIn, publishedIn, splitId } from './articles';
 
 export const getPublished = async (locale: Locale) => publishedIn(await getCollection('articles'), locale);
+
+export const getListed = async (locale: Locale) => listedIn(await getCollection('articles'), locale);
 
 export interface ArticleRoute {
   article?: CollectionEntry<'articles'>;
@@ -12,7 +14,7 @@ export interface ArticleRoute {
 
 /** Index plus one page per article, or no routes at all when nothing is published. */
 export async function articleRoutes(locale: Locale) {
-  const articles = await getPublished(locale);
+  const articles = await getListed(locale);
   if (articles.length === 0) return [];
 
   const other: Locale = locale === 'en' ? 'ar' : 'en';
@@ -20,9 +22,9 @@ export async function articleRoutes(locale: Locale) {
 
   const index = {
     params: { slug: undefined as string | undefined },
-    props: { articles, altPath: translated.size > 0 ? articlePath(other) : undefined } as ArticleRoute,
+    props: { articles, altPath: (await getListed(other)).length > 0 ? articlePath(other) : undefined } as ArticleRoute,
   };
-  const pages = articles.map((article) => {
+  const pages = (await getPublished(locale)).map((article) => {
     const { slug } = splitId(article.id);
     return {
       params: { slug: slug as string | undefined },

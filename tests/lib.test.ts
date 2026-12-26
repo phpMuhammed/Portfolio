@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lanes, sell, toggleLink, visibleMarks, MAX_MARKS } from '../src/lib/scenes.ts';
 import { buildMailto } from '../src/lib/enquiry.ts';
-import { splitId, articlePath, publishedIn } from '../src/lib/articles.ts';
+import { splitId, articlePath, listedIn, publishedIn } from '../src/lib/articles.ts';
 import { articleSchema, jsonLd } from '../src/lib/seo.ts';
 
 test('under load the cache absorbs far more than the database does', () => {
@@ -74,4 +74,11 @@ test('text in search data cannot close its script tag', () => {
   const out = jsonLd({ a: '</script><b>' });
   assert.ok(!out.includes('<'));
   assert.deepEqual(JSON.parse(out), { a: '</script><b>' });
+});
+
+test('Arabic pages also list English articles that have no translation', () => {
+  const post = (id: string, day: string, draft = false) => ({ id, data: { date: new Date(day), draft } });
+  const all = [post('en/a', '2026-01-01'), post('en/b', '2026-03-01'), post('ar/a', '2026-02-01'), post('en/wip', '2026-04-01', true)];
+  assert.deepEqual(listedIn(all, 'ar').map((p) => p.id), ['en/b', 'ar/a']);
+  assert.deepEqual(listedIn(all, 'en').map((p) => p.id), ['en/b', 'en/a']);
 });

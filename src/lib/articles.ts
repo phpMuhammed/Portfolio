@@ -23,3 +23,13 @@ export function publishedIn<T extends { id: string; data: { date: Date; draft: b
     .filter((entry) => !entry.data.draft && splitId(entry.id).locale === locale)
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
+
+/** What a page in `locale` lists. Arabic pages also show English articles that have no Arabic version. */
+export function listedIn<T extends { id: string; data: { date: Date; draft: boolean } }>(all: T[], locale: Locale): T[] {
+  const own = publishedIn(all, locale);
+  if (locale === 'en') return own;
+
+  const translated = new Set(own.map((entry) => splitId(entry.id).slug));
+  const english = publishedIn(all, 'en').filter((entry) => !translated.has(splitId(entry.id).slug));
+  return [...own, ...english].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+}

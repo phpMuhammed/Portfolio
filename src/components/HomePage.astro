@@ -8,7 +8,7 @@ import Experience from './Experience.astro';
 import ArticleList from './ArticleList.astro';
 import About from './About.astro';
 import Contact from './Contact.astro';
-import { getPublished } from '../lib/collection';
+import { getListed } from '../lib/collection';
 import { articlePath } from '../lib/articles';
 import type { SiteContent } from '../content/types';
 
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { content } = Astro.props;
-const articles = await getPublished(content.locale);
+const articles = await getListed(content.locale);
 ---
 
 <Layout content={content}>
